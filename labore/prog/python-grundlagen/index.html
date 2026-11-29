@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python-Grundlagen mit Thonny</title>
+<meta name="description" content="Selbstlernkurs: Variablen, Verzweigungen, Schleifen, Funktionen und Listen in Python, mit dem Debugger in Thonny">
+<link rel="stylesheet" href="../../assets/basis.css">
+<link rel="stylesheet" href="../../assets/fragen.css">
+<style>
+  :root{--str:#a15c07;--num:#1f5fa8;--com:#6b7280;--mono:Consolas,"Cascadia Mono","Courier New",monospace}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--str:#f2c46d;--num:#7fb2f0;--com:#9aa4b5}}
+  :root[data-theme="dark"]{--str:#f2c46d;--num:#7fb2f0;--com:#9aa4b5}
+  .wrap{max-width:900px}
+  .card h2{font-size:1.5rem;border-bottom:3px solid var(--fach);padding-bottom:4px;margin-bottom:12px}
+  .card h3{font-size:1.2rem;margin:18px 0 6px}
+  .lektion{scroll-margin-top:12px}
+  code,kbd{font-family:var(--mono);font-size:.92em;background:var(--soft);padding:0 4px;border-radius:4px}
+  kbd{border:1px solid var(--line)}
+  .codebox{position:relative;margin:8px 0}
+  pre.code{margin:0;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--fach);border-radius:8px;
+           padding:10px 96px 10px 14px;overflow-x:auto;font:15px/1.45 var(--mono)}
+  pre.code code{background:none;padding:0;font-size:inherit}
+  .kopie{position:absolute;top:6px;right:6px;font-size:.8rem;padding:2px 10px}
+  @media (max-width:600px){.kopie{position:static;display:block;margin:0 0 4px auto} pre.code{padding-right:14px}}
+  .t-k{color:var(--fach);font-weight:700} .t-b{color:var(--fach)} .t-s{color:var(--str)} .t-n{color:var(--num)} .t-c{color:var(--com);font-style:italic}
+  .ausg{margin:8px 0}
+  .ausg-t{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .ausg pre{margin:2px 0 0;background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:8px 14px;overflow-x:auto;font:15px/1.4 var(--mono)}
+  .aufgabe{border:1px solid var(--line);border-radius:10px;padding:4px 14px 12px;margin:16px 0;background:var(--card)}
+  .aufgabe h3{color:var(--fach)}
+  .sym{font-style:normal}
+  details.loes{margin-top:10px}
+  details.loes summary{cursor:pointer;font-weight:600;color:var(--fach);padding:4px 0}
+  .loes-in{border-left:3px solid var(--fach);padding:2px 0 2px 12px;margin-top:6px}
+  table.tab{border-collapse:collapse;margin:8px 0;width:100%;font-size:.95rem}
+  table.tab th,table.tab td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  table.tab th{background:var(--soft)}
+  table.tab code{white-space:nowrap}
+  table.leg{border-collapse:collapse;margin:6px 0}
+  table.leg td{padding:4px 8px 4px 0;vertical-align:top}
+  .nr{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#6d28d9;color:#fff;font-weight:700;font-size:.85rem}
+  figure{margin:10px 0}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .formel{font-size:1.05rem;padding-left:12px}
+  .toc{margin:6px 0 0;padding-left:0;list-style:none}
+  .inhalt li{margin:3px 0}
+  .os{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin:8px 0}
+  .os>div{border:1px solid var(--line);border-radius:10px;padding:2px 14px}
+  .os h4{margin:8px 0 0;font-family:var(--font-head);font-size:1.1rem;color:var(--fach)}
+  .os ol{padding-left:20px}
+  .arten{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0;padding:0;list-style:none}
+  @media print{details.loes{display:none} pre.code{white-space:pre-wrap}}
+</style>
+</head>
+<body data-fach="prog">
+<div class="wrap">
+  <header class="kopf">
+    <div class="pfad"><a href="../../">Labore</a> › <a href="../">Programmieren</a> › Python-Grundlagen</div>
+    <h1>Python-Grundlagen mit Thonny</h1>
+    <p>Variablen, Verzweigungen, Schleifen, Funktionen und Listen auffrischen</p>
+  </header>
+
+  <section class="card inhalt">
+    <p style="margin-top:0">Dieser Kurs frischt die wichtigsten Python-Grundlagen auf und führt in <b>Thonny</b> ein. Öffnen Sie diese Seite und Thonny nebeneinander. Tippen Sie die Beispiele ab oder übernehmen Sie sie mit „Kopieren“, führen Sie sie aus und verändern Sie sie.</p>
+    <p>Die Lösungen sind eingeklappt. Öffnen Sie sie erst, wenn Sie die Aufgabe selbst bearbeitet haben. Am Ende jeder Lektion prüfen Sie sich mit einigen Kontrollfragen.</p>
+    <ul class="arten"><li>🔍 Vorhersagen: erst überlegen, dann ausführen</li><li>🐞 Fehler finden</li><li>✍️ Selbst schreiben</li></ul>
+    <h3>Inhalt</h3>
+    <ul class="toc"><li><a href="#l0">Lektion 0: Thonny einrichten</a></li>
+<li><a href="#l1">Lektion 1: Variablen und Rechnen</a></li>
+<li><a href="#l2">Lektion 2: Verzweigungen mit if</a></li>
+<li><a href="#l3">Lektion 3: Schleifen</a></li>
+<li><a href="#l4">Lektion 4: Funktionen</a></li>
+<li><a href="#l5">Lektion 5: Listen</a></li>
+<li><a href="#ausblick">Ausblick: MicroPython</a></li>
+<li><a href="#weiter">Weiterführende Aufgaben</a></li></ul>
+  </section>
+
+<section class="card lektion" id="l0"><h2>Lektion 0: Thonny einrichten</h2>
+<p>Thonny ist ein Programm zum Schreiben, Ausführen und Untersuchen von Python-Code. Es bringt sein eigenes Python mit, Sie müssen also nichts weiter installieren. Mit Thonny lassen sich später auch Mikrocontroller programmieren.</p>
+<h3>Installieren</h3>
+<p>Öffnen Sie <a href="https://thonny.org" target="_blank" rel="noopener">thonny.org</a> und gehen Sie oben rechts mit der Maus auf <b>Windows</b> oder <b>Mac</b>.</p>
+<figure><img src="bilder/download.png" alt="Download-Bereich auf thonny.org mit den Links Windows, Mac und Linux" loading="lazy"></figure>
+<div class="os">
+<div><h4>Windows</h4><ol>
+<li>Wählen Sie den <b>Installer</b> (Datei endet auf <code>.exe</code>), laden Sie ihn herunter und starten Sie ihn.</li>
+<li>Warnt Windows vor einer unbekannten App, klicken Sie auf <i>Weitere Informationen → Trotzdem ausführen</i>.</li>
+<li>Fragt der Installer, für wen installiert werden soll, wählen Sie <b>nur für mich</b>. Dafür sind keine Administratorrechte nötig.</li>
+</ol></div>
+<div><h4>Mac</h4><ol>
+<li>Laden Sie das Installationspaket herunter (Datei endet auf <code>.pkg</code>), öffnen Sie es per Doppelklick und folgen Sie den Schritten. Thonny liegt danach im Ordner <i>Programme</i>.</li>
+<li>Fragt der Mac nach einem Passwort, ist das Ihr Anmeldepasswort. Klappt das auf einem Firmengerät nicht, melden Sie sich in der Sprechstunde.</li>
+<li>Lässt sich Thonny beim ersten Mal nicht öffnen: im Ordner <i>Programme</i> mit Rechtsklick (oder <kbd>ctrl</kbd>+Klick) auf Thonny, dann <i>Öffnen</i>.</li>
+</ol></div>
+</div>
+<p>Fragt Thonny beim ersten Start nach der Sprache, wählen Sie <b>Deutsch</b>. Ist Thonny trotzdem englisch: unter Windows <i>Tools → Options → General → Language</i>, auf dem Mac stehen die Einstellungen im Menü <i>Thonny</i> oben links. Danach Thonny neu starten.</p>
+<h3>Die Oberfläche</h3>
+<p>Die Bilder in diesem Kurs stammen von Windows. Auf dem Mac sieht Thonny fast genauso aus.</p>
+<figure><img src="bilder/oberflaeche.png" alt="Thonny mit Editor, Ausführen-Knopf, Kommandozeile und Interpreter-Anzeige, nummeriert 1 bis 4" loading="lazy"></figure>
+<table class="leg">
+<tr><td><span class="nr">1</span></td><td><b>Editor:</b> Hier schreiben Sie Ihr Programm.</td></tr>
+<tr><td><span class="nr">2</span></td><td><b>Ausführen</b> (grüner Pfeil oder <kbd>F5</kbd>, auf vielen Mac-Tastaturen <kbd>fn</kbd>+<kbd>F5</kbd>): startet das Programm im Editor.</td></tr>
+<tr><td><span class="nr">3</span></td><td><b>Kommandozeile:</b> zeigt Ausgaben und Fehlermeldungen. Hinter <code>&gt;&gt;&gt;</code> können Sie auch einzelne Befehle direkt ausprobieren.</td></tr>
+<tr><td><span class="nr">4</span></td><td><b>Interpreter:</b> zeigt, wo das Programm läuft. „Lokales Python 3“ heißt: auf Ihrem Laptop.</td></tr>
+</table>
+<p>Schalten Sie außerdem <b>Ansicht → Variablen</b> ein. Rechts erscheint dann eine Tabelle mit allen Variablen und ihren Werten. Das hilft in allen folgenden Lektionen.</p>
+<p>Speichern Sie Ihre Programme in einem eigenen Ordner, z. B. <code>Python-Kurs</code> in Ihren Dokumenten. Legen Sie für jede Aufgabe eine neue Datei an (<i>Datei → Neu</i> oder <kbd>Strg</kbd>+<kbd>N</kbd>, auf dem Mac <kbd>⌘</kbd>+<kbd>N</kbd>), z. B. <code>aufgabe_1_2.py</code>. Dateinamen am besten ohne Leerzeichen und Umlaute, sie enden auf <code>.py</code>. Thonny fragt beim ersten Ausführen nach dem Speicherort.</p>
+<div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe 0.1: Erstes Programm</h3>
+<p>Schreiben Sie in den Editor:</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-b">print</span>(<span class="t-s">&quot;Thonny läuft&quot;</span>)</code></pre></div>
+<p>Speichern Sie die Datei als <code>lektion0.py</code> und führen Sie sie aus. Tippen Sie danach in der Kommandozeile hinter <code>&gt;&gt;&gt;</code> den Ausdruck <code>2 + 3 * 4</code> ein und drücken Sie <kbd>Enter</kbd>.</p>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="ausg"><div class="ausg-t">Ausgabe des Programms</div><pre>Thonny läuft</pre></div>
+<p>In der Kommandozeile erscheint <code>14</code>: Auch Python rechnet Punkt vor Strich. Die Kommandozeile eignet sich gut, um schnell etwas auszuprobieren. Programme, die Sie behalten wollen, gehören in den Editor.</p></div></details></div><div class="fragen" id="f-l0"></div></section>
+<section class="card lektion" id="l1"><h2>Lektion 1: Variablen und Rechnen</h2>
+<p>Eine <b>Variable</b> speichert einen Wert unter einem Namen. Das Zeichen <code>=</code> ist eine <b>Zuweisung</b>, keine Gleichung: Python rechnet zuerst die rechte Seite aus und speichert das Ergebnis dann unter dem Namen links. Deshalb ist auch <code>teile = teile + 15</code> sinnvoll.</p>
+<table class="tab">
+<tr><th>Datentyp</th><th>Bedeutung</th><th>Beispiel</th></tr>
+<tr><td><code>int</code></td><td>ganze Zahl</td><td><code>24</code></td></tr>
+<tr><td><code>float</code></td><td>Kommazahl, <b>mit Punkt</b> geschrieben</td><td><code>2.5</code></td></tr>
+<tr><td><code>str</code></td><td>Text in Anführungszeichen</td><td><code>"i. O."</code></td></tr>
+<tr><td><code>bool</code></td><td>Wahrheitswert</td><td><code>True</code>, <code>False</code></td></tr>
+</table>
+<table class="tab">
+<tr><th>Zeichen</th><th>Bedeutung</th><th>Beispiel</th><th>Ergebnis</th></tr>
+<tr><td><code>+ - *</code></td><td>Plus, Minus, Mal</td><td><code>3 * 4</code></td><td><code>12</code></td></tr>
+<tr><td><code>/</code></td><td>Geteilt (Ergebnis immer <code>float</code>)</td><td><code>12 / 4</code></td><td><code>3.0</code></td></tr>
+<tr><td><code>//</code></td><td>Ganzzahlig geteilt</td><td><code>17 // 5</code></td><td><code>3</code></td></tr>
+<tr><td><code>%</code></td><td>Rest der Division</td><td><code>17 % 5</code></td><td><code>2</code></td></tr>
+<tr><td><code>**</code></td><td>Potenz</td><td><code>2 ** 3</code></td><td><code>8</code></td></tr>
+</table>
+<p>Für Ausgaben mit Text eignen sich <b>f-Strings</b>: In <code>f"…"</code> wird alles in geschweiften Klammern durch seinen Wert ersetzt. <code>{wert:.2f}</code> zeigt den Wert mit zwei Nachkommastellen. Alles hinter <code>#</code> ist ein Kommentar und wird nicht ausgeführt.</p>
+<p>Variablennamen schreibt man klein, ohne Leerzeichen und Umlaute, mehrere Wörter mit Unterstrich: <code>soll_drehzahl</code>.</p>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>spannung = <span class="t-n">24</span>      <span class="t-c"># Spannung in V</span>
+strom = <span class="t-n">2.5</span>        <span class="t-c"># Strom in A</span>
+leistung = spannung * strom
+<span class="t-b">print</span>(<span class="t-s">f&quot;Leistung: {leistung} W&quot;</span>)
+
+wirkungsgrad = <span class="t-n">0.82</span>
+nutzleistung = leistung * wirkungsgrad
+<span class="t-b">print</span>(<span class="t-s">f&quot;Nutzleistung: {nutzleistung} W&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;Nutzleistung: {nutzleistung:.1f} W&quot;</span>)</code></pre></div><div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Leistung: 60.0 W
+Nutzleistung: 49.199999999999996 W
+Nutzleistung: 49.2 W</pre></div>
+<p>Die lange Zahl ist kein Fehler: Kommazahlen werden intern binär gespeichert und sind deshalb manchmal minimal ungenau. Mit <code>:.1f</code> oder <code>:.2f</code> runden Sie für die Ausgabe.</p>
+<div class="aufgabe"><h3><span class="sym" title="Vorhersagen">🔍</span> Aufgabe 1.1: Was wird ausgegeben?</h3>
+<p>Überlegen Sie zuerst, was das Programm ausgibt, und notieren Sie es. Führen Sie es erst dann aus und vergleichen Sie. Schauen Sie dabei auch in die Variablen-Ansicht rechts. Ist sie nicht zu sehen, schalten Sie sie über <i>Ansicht → Variablen</i> ein.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>teile = <span class="t-n">40</span>
+teile = teile + <span class="t-n">15</span>
+ausschuss = <span class="t-n">3</span>
+gut = teile - ausschuss
+<span class="t-b">print</span>(teile, gut)</code></pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="ausg"><div class="ausg-t">Ausgabe</div><pre>55 52</pre></div>
+<p><code>teile</code> ist erst 40, dann 40 + 15 = 55. Der alte Wert wird überschrieben. <code>gut</code> = 55 − 3 = 52. Mehrere Werte in <code>print</code> werden mit Leerzeichen getrennt ausgegeben.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe 1.2: Schnittgeschwindigkeit</h3>
+<p>Beim Drehen berechnet man die Schnittgeschwindigkeit mit</p>
+<p class="formel">v<sub>c</sub> = π · d · n / 1000 &nbsp; (d in mm, n in 1/min, v<sub>c</sub> in m/min)</p>
+<p>Schreiben Sie ein Programm für d = 40 mm und n = 1200 1/min. Für π schreiben Sie in die erste Zeile <code>import math</code> und verwenden dann <code>math.pi</code>.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Schnittgeschwindigkeit: 150.80 m/min</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">import</span> math
+
+d = <span class="t-n">40</span>       <span class="t-c"># Durchmesser in mm</span>
+n = <span class="t-n">1200</span>     <span class="t-c"># Drehzahl in 1/min</span>
+vc = math.pi * d * n / <span class="t-n">1000</span>
+<span class="t-b">print</span>(<span class="t-s">f&quot;Schnittgeschwindigkeit: {vc:.2f} m/min&quot;</span>)</code></pre></div></div></details></div><div class="fragen" id="f-l1"></div></section>
+<section class="card lektion" id="l2"><h2>Lektion 2: Verzweigungen mit if</h2>
+<p>Mit <code>if</code> führt ein Programm Code nur dann aus, wenn eine Bedingung erfüllt ist. Nach der Bedingung steht ein <b>Doppelpunkt</b>, der zugehörige Code ist <b>eingerückt</b> (vier Leerzeichen, Thonny rückt nach dem Doppelpunkt automatisch ein). An der Einrückung erkennt Python, was zum <code>if</code> gehört.</p>
+<ul>
+<li><code>elif</code> („else if“) prüft eine weitere Bedingung, wenn die vorherigen nicht erfüllt waren.</li>
+<li><code>else</code> greift, wenn keine Bedingung erfüllt war.</li>
+<li>Python prüft <b>von oben nach unten</b> und führt nur den <b>ersten</b> passenden Zweig aus.</li>
+</ul>
+<table class="tab">
+<tr><th>Vergleich</th><th>Bedeutung</th></tr>
+<tr><td><code>==</code> &nbsp; <code>!=</code></td><td>gleich, ungleich (Achtung: <code>=</code> ist die Zuweisung)</td></tr>
+<tr><td><code>&lt;</code> &nbsp; <code>&lt;=</code> &nbsp; <code>&gt;</code> &nbsp; <code>&gt;=</code></td><td>kleiner, kleiner gleich, größer, größer gleich</td></tr>
+<tr><td><code>and</code> &nbsp; <code>or</code> &nbsp; <code>not</code></td><td>beide Bedingungen, mindestens eine, Gegenteil</td></tr>
+</table>
+<p>Beispiel: Eine Maschine überwacht die Temperatur ihres Kühlmittels.</p>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperatur = <span class="t-n">72</span>     <span class="t-c"># Kühlmitteltemperatur in °C</span>
+
+<span class="t-k">if</span> temperatur &lt; <span class="t-n">60</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;normal&quot;</span>)
+<span class="t-k">elif</span> temperatur &lt; <span class="t-n">80</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;Warnung&quot;</span>)
+<span class="t-k">else</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;Abschaltung&quot;</span>)</code></pre></div><div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Warnung</pre></div>
+<div class="aufgabe"><h3><span class="sym" title="Vorhersagen">🔍</span> Aufgabe 2.1: Welcher Zweig?</h3>
+<p>Was gibt das Beispiel aus, wenn <code>temperatur</code> 50, 60, 80 oder 95 ist? Notieren Sie Ihre Vorhersagen und prüfen Sie sie, indem Sie den Wert in der ersten Zeile ändern.</p>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in">
+<table class="tab"><tr><th>temperatur</th><th>Ausgabe</th><th>Warum?</th></tr>
+<tr><td>50</td><td>normal</td><td>50 &lt; 60 ist wahr.</td></tr>
+<tr><td>60</td><td>Warnung</td><td>60 &lt; 60 ist falsch, 60 &lt; 80 ist wahr.</td></tr>
+<tr><td>80</td><td>Abschaltung</td><td>80 &lt; 80 ist falsch, also greift else.</td></tr>
+<tr><td>95</td><td>Abschaltung</td><td>Keine Bedingung ist wahr.</td></tr></table>
+<p>Bei Grenzwerten lohnt sich immer ein Test genau auf der Grenze.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Fehler finden">🐞</span> Aufgabe 2.2: Immer nur Warnung</h3>
+<p>Dieses Programm soll dasselbe tun wie das Beispiel. Bei 50 °C gibt es aber „Warnung“ aus statt „normal“. Finden Sie den Fehler und verbessern Sie ihn.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperatur = <span class="t-n">50</span>
+
+<span class="t-k">if</span> temperatur &lt; <span class="t-n">80</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;Warnung&quot;</span>)
+<span class="t-k">elif</span> temperatur &lt; <span class="t-n">60</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;normal&quot;</span>)
+<span class="t-k">else</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;Abschaltung&quot;</span>)</code></pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><p>Die Bedingungen stehen in der falschen Reihenfolge. 50 &lt; 80 ist schon wahr, also wird „Warnung“ ausgegeben, und der Zweig <code>elif temperatur &lt; 60</code> kommt nie an die Reihe. Die engere Bedingung muss zuerst geprüft werden:</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperatur = <span class="t-n">50</span>     <span class="t-c"># Kühlmitteltemperatur in °C</span>
+
+<span class="t-k">if</span> temperatur &lt; <span class="t-n">60</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;normal&quot;</span>)
+<span class="t-k">elif</span> temperatur &lt; <span class="t-n">80</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;Warnung&quot;</span>)
+<span class="t-k">else</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;Abschaltung&quot;</span>)</code></pre></div></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe 2.3: Maßprüfung</h3>
+<p>Eine Welle hat das Kleinstmaß 19,95 mm und das Größtmaß 20,05 mm. Schreiben Sie ein Programm, das für ein gemessenes Istmaß „i. O.“ oder „n. i. O.“ ausgibt. Legen Sie Istmaß, Kleinstmaß und Größtmaß als Variablen an.</p>
+<table class="tab"><tr><th>Istmaß</th><th>Erwartete Ausgabe</th></tr>
+<tr><td>19.98</td><td>i. O.</td></tr><tr><td>20.07</td><td>n. i. O.</td></tr>
+<tr><td>20.05</td><td>i. O.</td></tr><tr><td>19.94</td><td>n. i. O.</td></tr></table>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>istmass = <span class="t-n">19.98</span>        <span class="t-c"># gemessener Durchmesser in mm</span>
+kleinstmass = <span class="t-n">19.95</span>
+groesstmass = <span class="t-n">20.05</span>
+
+<span class="t-k">if</span> istmass &gt;= kleinstmass <span class="t-k">and</span> istmass &lt;= groesstmass:
+    <span class="t-b">print</span>(<span class="t-s">&quot;i. O.&quot;</span>)
+<span class="t-k">else</span>:
+    <span class="t-b">print</span>(<span class="t-s">&quot;n. i. O.&quot;</span>)</code></pre></div><p>Auch möglich: <code>if kleinstmass &lt;= istmass &lt;= groesstmass:</code></p></div></details></div><div class="fragen" id="f-l2"></div></section>
+<section class="card lektion" id="l3"><h2>Lektion 3: Schleifen</h2>
+<p>Schleifen wiederholen Code. Python kennt zwei Arten:</p>
+<ul>
+<li><code>while bedingung:</code> wiederholt, <b>solange</b> die Bedingung wahr ist. In der Schleife muss sich etwas ändern, sonst läuft sie endlos. Eine hängende Schleife beenden Sie mit dem roten Stopp-Knopf.</li>
+<li><code>for i in range(…):</code> zählt eine Variable durch. Gut geeignet, wenn die Anzahl der Durchläufe feststeht.</li>
+</ul>
+<table class="tab">
+<tr><th>Aufruf</th><th>liefert</th></tr>
+<tr><td><code>range(4)</code></td><td>0, 1, 2, 3</td></tr>
+<tr><td><code>range(1, 4)</code></td><td>1, 2, 3 &nbsp; (der Endwert ist <b>nicht</b> dabei)</td></tr>
+<tr><td><code>range(0, 10, 5)</code></td><td>0, 5 &nbsp; (dritter Wert: Schrittweite)</td></tr>
+</table>
+<p>Beispiel: Ein Lüfter fährt in Stufen auf seine Nenndrehzahl hoch.</p>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>drehzahl = <span class="t-n">0</span>
+<span class="t-k">while</span> drehzahl &lt; <span class="t-n">3000</span>:
+    drehzahl = drehzahl + <span class="t-n">500</span>
+    <span class="t-b">print</span>(<span class="t-s">f&quot;Drehzahl: {drehzahl} 1/min&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">&quot;Nenndrehzahl erreicht&quot;</span>)</code></pre></div><div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Drehzahl: 500 1/min
+Drehzahl: 1000 1/min
+Drehzahl: 1500 1/min
+Drehzahl: 2000 1/min
+Drehzahl: 2500 1/min
+Drehzahl: 3000 1/min
+Nenndrehzahl erreicht</pre></div>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">for</span> stufe <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, <span class="t-n">4</span>):
+    <span class="t-b">print</span>(<span class="t-s">&quot;Stufe&quot;</span>, stufe)</code></pre></div><div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Stufe 1
+Stufe 2
+Stufe 3</pre></div>
+<h3>Programme Schritt für Schritt ausführen</h3>
+<p>Mit dem <b>Debugger</b> führen Sie ein Programm Zeile für Zeile aus und sehen in der Variablen-Ansicht, wie sich die Werte ändern. Gerade bei Schleifen hilft das sehr.</p>
+<figure><img src="bilder/werkzeugleiste.png" alt="Werkzeugleiste von Thonny mit nummerierten Knöpfen 1 bis 7" loading="lazy"></figure>
+<table class="leg">
+<tr><td><span class="nr">1</span></td><td><b>Ausführen</b>: Programm normal starten</td></tr>
+<tr><td><span class="nr">2</span></td><td><b>Debuggen</b>: Programm starten und in der ersten Zeile anhalten</td></tr>
+<tr><td><span class="nr">3</span></td><td><b>Schritt über</b>: die nächste Zeile ausführen</td></tr>
+<tr><td><span class="nr">4</span></td><td><b>Schritt hinein</b>: in eine Zeile hineingehen, z. B. in eine Funktion (Lektion 4)</td></tr>
+<tr><td><span class="nr">5</span></td><td><b>Schritt heraus</b>: die Funktion zu Ende ausführen</td></tr>
+<tr><td><span class="nr">6</span></td><td><b>Fortsetzen</b>: normal weiterlaufen lassen</td></tr>
+<tr><td><span class="nr">7</span></td><td><b>Stopp</b>: Programm abbrechen</td></tr>
+</table>
+<p>Die Knöpfe 3 bis 6 sind nur aktiv, während der Debugger läuft. Probieren Sie es mit dem Lüfter-Beispiel: Debuggen starten, mit „Schritt über“ zwei oder drei Durchläufe verfolgen und dabei <code>drehzahl</code> in der Variablen-Ansicht beobachten, dann „Fortsetzen“. Thonny hält dabei auch bei Teilen einer Zeile an, das ist normal.</p>
+<div class="aufgabe"><h3><span class="sym" title="Vorhersagen">🔍</span> Aufgabe 3.1: Was liefert range?</h3>
+<p>Notieren Sie alle Ausgaben, bevor Sie das Programm ausführen.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">0</span>, <span class="t-n">10</span>, <span class="t-n">2</span>):
+    <span class="t-b">print</span>(i)
+<span class="t-b">print</span>(<span class="t-s">&quot;--&quot;</span>)
+<span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">5</span>, <span class="t-n">0</span>, -<span class="t-n">1</span>):
+    <span class="t-b">print</span>(i)
+<span class="t-b">print</span>(<span class="t-s">&quot;--&quot;</span>)
+<span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">3</span>):
+    <span class="t-b">print</span>(i)</code></pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="ausg"><div class="ausg-t">Ausgabe (hier nebeneinander)</div><pre>0  2  4  6  8  --  5  4  3  2  1  --  0  1  2</pre></div>
+<p><code>range(0, 10, 2)</code> zählt in Zweierschritten, 10 ist nicht mehr dabei. <code>range(5, 0, -1)</code> zählt rückwärts bis 1. <code>range(3)</code> beginnt bei 0 und liefert drei Werte.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe 3.2: Stichprobe im Los</h3>
+<p>Eine Maschine fertigt ein Los von 12 Teilen. Jedes vierte Teil wird gemessen. Schreiben Sie ein Programm mit einer for-Schleife, das die Teile durchzählt und die Messungen kennzeichnet.</p>
+<p>Tipp: <code>teil % 4 == 0</code> ist wahr, wenn <code>teil</code> ohne Rest durch 4 teilbar ist.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe (Ausschnitt)</div><pre>Teil 1
+Teil 2
+Teil 3
+Teil 4: Messung
+Teil 5
+…
+Teil 12: Messung
+Los fertig</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>losgroesse = <span class="t-n">12</span>
+
+<span class="t-k">for</span> teil <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-n">1</span>, losgroesse + <span class="t-n">1</span>):
+    <span class="t-k">if</span> teil % <span class="t-n">4</span> == <span class="t-n">0</span>:
+        <span class="t-b">print</span>(<span class="t-s">f&quot;Teil {teil}: Messung&quot;</span>)
+    <span class="t-k">else</span>:
+        <span class="t-b">print</span>(<span class="t-s">f&quot;Teil {teil}&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">&quot;Los fertig&quot;</span>)</code></pre></div><p>Statt <code>range(1, losgroesse + 1)</code> ginge auch <code>range(1, 13)</code>. Mit der Variablen lässt sich die Losgröße an einer Stelle ändern.</p></div></details></div><div class="fragen" id="f-l3"></div></section>
+<section class="card lektion" id="l4"><h2>Lektion 4: Funktionen</h2>
+<p>Eine <b>Funktion</b> fasst Code unter einem Namen zusammen. Man schreibt ihn einmal und kann ihn beliebig oft mit anderen Werten aufrufen.</p>
+<ul>
+<li><code>def name(parameter):</code> legt die Funktion an. Der Code darunter ist eingerückt und läuft erst, wenn die Funktion <b>aufgerufen</b> wird.</li>
+<li><b>Parameter</b> sind die Eingangswerte. Beim Aufruf <code>leistung(24, 2.5)</code> bekommt <code>spannung</code> den Wert 24 und <code>strom</code> den Wert 2.5.</li>
+<li><code>return</code> gibt das Ergebnis an die aufrufende Stelle zurück. <code>print</code> zeigt dagegen nur etwas an. Ohne <code>return</code> liefert eine Funktion <code>None</code> („nichts“).</li>
+<li>Variablen in der Funktion sind <b>lokal</b>: Sie existieren nur während des Aufrufs.</li>
+<li>Die Funktion muss im Programm <b>vor</b> ihrem ersten Aufruf stehen.</li>
+</ul>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">def</span> leistung(spannung, strom):
+    p = spannung * strom
+    <span class="t-k">return</span> p
+
+werte = [<span class="t-n">12</span>, <span class="t-n">24</span>, <span class="t-n">48</span>]
+ergebnis = leistung(werte[<span class="t-n">1</span>], <span class="t-n">2.5</span>)
+<span class="t-b">print</span>(ergebnis)</code></pre></div><div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>60.0</pre></div>
+<p><code>werte</code> ist eine Liste mit drei Zahlen, <code>werte[1]</code> ist ihr zweiter Wert, also 24. Listen kommen ausführlich in Lektion 5.</p>
+<h3>Einen Funktionsaufruf beobachten</h3>
+<p>Starten Sie das Beispiel mit <b>Debuggen</b> und gehen Sie mit <b>Schritt über</b> bis zur Zeile <code>ergebnis = …</code>. Klicken Sie dann auf <b>Schritt hinein</b>. Thonny öffnet für den Aufruf ein eigenes Fenster:</p>
+<figure><img src="bilder/debugger.png" alt="Debugger in Thonny während des Funktionsaufrufs leistung(24, 2.5), nummeriert 1 bis 3" loading="lazy"></figure>
+<table class="leg">
+<tr><td><span class="nr">1</span></td><td>Der Aufruf <code>leistung(24, 2.5)</code> mit den eingesetzten Werten. Gelb markiert ist die Zeile, die als Nächstes ausgeführt wird.</td></tr>
+<tr><td><span class="nr">2</span></td><td><b>Lokale Variablen</b>: die Parameter mit ihren Werten. Hier erscheint gleich auch <code>p</code>.</td></tr>
+<tr><td><span class="nr">3</span></td><td>Die Variablen des Hauptprogramms. Auch die Funktion selbst steht dort als <code>leistung</code>. <code>ergebnis</code> fehlt noch, es entsteht erst nach dem <code>return</code>.</td></tr>
+</table>
+<div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe 4.1: Funktion Schnittgeschwindigkeit</h3>
+<p>Schreiben Sie eine Funktion <code>schnittgeschwindigkeit(d, n)</code>, die die Schnittgeschwindigkeit aus Aufgabe 1.2 berechnet und zurückgibt. Rufen Sie sie für drei Fälle auf: d = 40 mm, n = 1200 1/min · d = 25 mm, n = 2000 1/min · d = 80 mm, n = 500 1/min.</p>
+<p>Tipp: Ein Funktionsaufruf darf direkt im f-String stehen, z. B. <code>print(f"{schnittgeschwindigkeit(40, 1200):.2f} m/min")</code>.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>150.80 m/min
+157.08 m/min
+125.66 m/min</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">import</span> math
+
+<span class="t-k">def</span> schnittgeschwindigkeit(d, n):
+    vc = math.pi * d * n / <span class="t-n">1000</span>
+    <span class="t-k">return</span> vc
+
+<span class="t-b">print</span>(<span class="t-s">f&quot;{schnittgeschwindigkeit(40, 1200):.2f} m/min&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;{schnittgeschwindigkeit(25, 2000):.2f} m/min&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;{schnittgeschwindigkeit(80, 500):.2f} m/min&quot;</span>)</code></pre></div></div></details></div><div class="aufgabe"><h3><span class="sym" title="Fehler finden">🐞</span> Aufgabe 4.2: Fläche ohne Ergebnis</h3>
+<p>Das Programm soll die Kreisfläche für d = 10 ausgeben, es erscheint aber <code>None</code>. Verfolgen Sie den Ablauf mit dem Debugger und verbessern Sie den Fehler.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">def</span> flaeche_kreis(d):
+    a = <span class="t-n">3.14159</span> * d ** <span class="t-n">2</span> / <span class="t-n">4</span>
+
+<span class="t-b">print</span>(flaeche_kreis(<span class="t-n">10</span>))</code></pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><p>Die Funktion berechnet <code>a</code>, gibt es aber nicht zurück. Ohne <code>return</code> liefert sie <code>None</code>.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">def</span> flaeche_kreis(d):
+    a = <span class="t-n">3.14159</span> * d ** <span class="t-n">2</span> / <span class="t-n">4</span>
+    <span class="t-k">return</span> a
+
+<span class="t-b">print</span>(flaeche_kreis(<span class="t-n">10</span>))</code></pre></div><div class="ausg"><div class="ausg-t">Ausgabe</div><pre>78.53975</pre></div></div></details></div><div class="fragen" id="f-l4"></div></section>
+<section class="card lektion" id="l5"><h2>Lektion 5: Listen</h2>
+<p>Eine <b>Liste</b> speichert mehrere Werte in einer Variablen, z. B. eine Messreihe. Sie steht in eckigen Klammern, die Werte sind durch Kommas getrennt.</p>
+<table class="tab">
+<tr><th>Schreibweise</th><th>Bedeutung</th></tr>
+<tr><td><code>werte[0]</code></td><td>erster Wert. Die Zählung beginnt bei <b>0</b>.</td></tr>
+<tr><td><code>werte[-1]</code></td><td>letzter Wert</td></tr>
+<tr><td><code>len(werte)</code></td><td>Anzahl der Werte</td></tr>
+<tr><td><code>werte.append(x)</code></td><td>x hinten anhängen</td></tr>
+<tr><td><code>for w in werte:</code></td><td>alle Werte nacheinander durchgehen</td></tr>
+<tr><td><code>sum(werte)</code>, <code>max(werte)</code>, <code>min(werte)</code></td><td>Summe, größter und kleinster Wert</td></tr>
+</table>
+<p>Greift man auf einen Index zu, den es nicht gibt, bricht das Programm mit <code>IndexError</code> ab. Bei vier Werten ist der letzte Index 3.</p>
+<p>Beispiel: Durchmesser einer Messreihe.</p>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>durchmesser = [<span class="t-n">20.01</span>, <span class="t-n">19.98</span>, <span class="t-n">20.03</span>, <span class="t-n">19.97</span>, <span class="t-n">20.02</span>]
+
+<span class="t-b">print</span>(durchmesser[<span class="t-n">0</span>])      <span class="t-c"># erster Wert</span>
+<span class="t-b">print</span>(durchmesser[-<span class="t-n">1</span>])     <span class="t-c"># letzter Wert</span>
+<span class="t-b">print</span>(<span class="t-b">len</span>(durchmesser))    <span class="t-c"># Anzahl der Werte</span>
+
+durchmesser.append(<span class="t-n">20.00</span>)  <span class="t-c"># Wert anhängen</span>
+<span class="t-k">for</span> d <span class="t-k">in</span> durchmesser:
+    <span class="t-b">print</span>(d)</code></pre></div><div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>20.01
+20.02
+5
+20.01
+19.98
+20.03
+19.97
+20.02
+20.0</pre></div>
+<div class="aufgabe"><h3><span class="sym" title="Vorhersagen">🔍</span> Aufgabe 5.1: Index und Länge</h3>
+<p>Was gibt das Programm aus? Erst notieren, dann ausführen.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>messwerte = [<span class="t-n">12</span>, <span class="t-n">15</span>, <span class="t-n">11</span>, <span class="t-n">18</span>]
+<span class="t-b">print</span>(messwerte[<span class="t-n">1</span>], messwerte[-<span class="t-n">1</span>], <span class="t-b">len</span>(messwerte))</code></pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="ausg"><div class="ausg-t">Ausgabe</div><pre>15 18 4</pre></div><p>Index 1 ist der <b>zweite</b> Wert (15), Index −1 der letzte (18). Die Liste hat 4 Werte.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe 5.2: Ausschuss sammeln</h3>
+<p>Bei sechs Wellen wurden die Durchmesser 20.01, 19.98, 20.03, 19.94, 20.02 und 20.06 mm gemessen, zulässig sind 19,95 mm bis 20,05 mm. Speichern Sie die Messwerte in einer Liste. Gehen Sie die Liste mit einer for-Schleife durch und sammeln Sie alle Werte außerhalb der Toleranz in einer neuen Liste <code>ausschuss</code>. Beginnen Sie mit einer leeren Liste: <code>ausschuss = []</code>.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>2 von 6 Teilen n. i. O.: [19.94, 20.06]</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>durchmesser = [<span class="t-n">20.01</span>, <span class="t-n">19.98</span>, <span class="t-n">20.03</span>, <span class="t-n">19.94</span>, <span class="t-n">20.02</span>, <span class="t-n">20.06</span>]
+kleinstmass = <span class="t-n">19.95</span>
+groesstmass = <span class="t-n">20.05</span>
+
+ausschuss = []
+<span class="t-k">for</span> d <span class="t-k">in</span> durchmesser:
+    <span class="t-k">if</span> d &lt; kleinstmass <span class="t-k">or</span> d &gt; groesstmass:
+        ausschuss.append(d)
+
+<span class="t-b">print</span>(<span class="t-s">f&quot;{len(ausschuss)} von {len(durchmesser)} Teilen n. i. O.: {ausschuss}&quot;</span>)</code></pre></div></div></details></div><div class="fragen" id="f-l5"></div></section>
+<section class="card lektion" id="ausblick"><h2>Ausblick: MicroPython</h2>
+<p>Alles, was Sie in diesem Kurs geübt haben, gilt auch für <b>MicroPython</b>. Das ist eine schlanke Python-Fassung für Mikrocontroller. Die Sprache ist dieselbe: Variablen, Verzweigungen, Schleifen, Funktionen und Listen funktionieren genauso.</p>
+<ul>
+<li>Große Bibliotheken fehlen, weil ein Mikrocontroller nur wenig Speicher hat.</li>
+<li>Dafür kommt das Modul <code>machine</code> dazu. Damit schaltet ein Programm die Ein- und Ausgänge des Mikrocontrollers und liest Messwerte ein.</li>
+<li>Ein Mikrocontroller hat keine Tastatur, die Werte kommen von seinen Eingängen. Deshalb standen in diesem Kurs alle Werte als Variablen im Programm statt mit <code>input</code> abgefragt.</li>
+</ul>
+<p>In Thonny wechseln Sie dafür nur den Interpreter: unten rechts auf die Anzeige klicken, dann <i>Konfiguriere den Interpreter …</i></p>
+<figure><img src="bilder/interpreter.png" alt="Thonny-Dialog Interpreter mit der Liste der Interpreter, MicroPython (ESP32) ausgewählt" loading="lazy"></figure>
+</section>
+<section class="card lektion" id="weiter"><h2>Weiterführende Aufgaben</h2>
+<p>Diese Aufgaben sind freiwillig, für alle, die schnell fertig waren oder mehr üben möchten.</p>
+<div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe W1: Funktion Maßprüfung</h3>
+<p>Machen Sie aus der Maßprüfung (Aufgabe 2.3) eine Funktion <code>pruefen(istmass, kleinstmass, groesstmass)</code>, die den Text „i. O.“ oder „n. i. O.“ <b>zurückgibt</b> (nicht ausgibt). Testen Sie sie mit den Istmaßen 19.98, 20.07 und 20.05 bei 19,95 mm bis 20,05 mm.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>i. O.
+n. i. O.
+i. O.</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code><span class="t-k">def</span> pruefen(istmass, kleinstmass, groesstmass):
+    <span class="t-k">if</span> istmass &gt;= kleinstmass <span class="t-k">and</span> istmass &lt;= groesstmass:
+        <span class="t-k">return</span> <span class="t-s">&quot;i. O.&quot;</span>
+    <span class="t-k">else</span>:
+        <span class="t-k">return</span> <span class="t-s">&quot;n. i. O.&quot;</span>
+
+<span class="t-b">print</span>(pruefen(<span class="t-n">19.98</span>, <span class="t-n">19.95</span>, <span class="t-n">20.05</span>))
+<span class="t-b">print</span>(pruefen(<span class="t-n">20.07</span>, <span class="t-n">19.95</span>, <span class="t-n">20.05</span>))
+<span class="t-b">print</span>(pruefen(<span class="t-n">20.05</span>, <span class="t-n">19.95</span>, <span class="t-n">20.05</span>))</code></pre></div><p>Weil die Funktion den Text zurückgibt, kann das Hauptprogramm selbst entscheiden, was es damit macht: ausgeben, zählen oder speichern.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe W2: Messreihe auswerten</h3>
+<p>Bei sechs Wellen wurden die Durchmesser 20.01, 19.98, 20.03, 19.94, 20.02 und 20.06 mm gemessen. Speichern Sie die Werte in einer Liste und berechnen Sie Mittelwert, Größtwert, Kleinstwert und Spannweite (Größtwert − Kleinstwert). Den Mittelwert geben Sie mit drei Nachkommastellen aus, die übrigen Werte mit zwei.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Mittelwert: 20.007 mm
+Größtwert: 20.06 mm
+Kleinstwert: 19.94 mm
+Spannweite: 0.12 mm</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>durchmesser = [<span class="t-n">20.01</span>, <span class="t-n">19.98</span>, <span class="t-n">20.03</span>, <span class="t-n">19.94</span>, <span class="t-n">20.02</span>, <span class="t-n">20.06</span>]
+
+mittelwert = <span class="t-b">sum</span>(durchmesser) / <span class="t-b">len</span>(durchmesser)
+groesstwert = <span class="t-b">max</span>(durchmesser)
+kleinstwert = <span class="t-b">min</span>(durchmesser)
+spannweite = groesstwert - kleinstwert
+
+<span class="t-b">print</span>(<span class="t-s">f&quot;Mittelwert: {mittelwert:.3f} mm&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;Größtwert: {groesstwert:.2f} mm&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;Kleinstwert: {kleinstwert:.2f} mm&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;Spannweite: {spannweite:.2f} mm&quot;</span>)</code></pre></div></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe W3: Behälter abpumpen</h3>
+<p>Ein Behälter enthält 500 L. Pro Minute werden 35 L abgepumpt. Die Pumpe stoppt, sobald weniger als 100 L im Behälter sind. Berechnen Sie mit einer while-Schleife, nach wie vielen Minuten die Pumpe stoppt und wie viel dann noch im Behälter ist.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Nach 12 min: 80 L im Behälter</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>inhalt = <span class="t-n">500</span>     <span class="t-c"># Liter</span>
+minuten = <span class="t-n">0</span>
+
+<span class="t-k">while</span> inhalt &gt;= <span class="t-n">100</span>:
+    inhalt = inhalt - <span class="t-n">35</span>
+    minuten = minuten + <span class="t-n">1</span>
+
+<span class="t-b">print</span>(<span class="t-s">f&quot;Nach {minuten} min: {inhalt} L im Behälter&quot;</span>)</code></pre></div><p>Hier passt while besser als for, weil die Anzahl der Durchläufe vorher nicht feststeht.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Fehler finden">🐞</span> Aufgabe W4: Zwei Fehler beim Durchzählen</h3>
+<p>Das Programm soll alle vier Werte ausgeben. Es lässt aber den ersten aus und bricht am Ende mit <code>IndexError</code> ab. Finden Sie beide Fehler.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>werte = [<span class="t-n">20.01</span>, <span class="t-n">19.98</span>, <span class="t-n">20.03</span>, <span class="t-n">19.97</span>]
+i = <span class="t-n">1</span>
+<span class="t-k">while</span> i &lt;= <span class="t-b">len</span>(werte):
+    <span class="t-b">print</span>(werte[i])
+    i = i + <span class="t-n">1</span></code></pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><p>1. Der Index beginnt bei 0, nicht bei 1. &nbsp; 2. Der letzte Index ist <code>len(werte) - 1</code>, die Bedingung muss also <code>&lt;</code> statt <code>&lt;=</code> lauten.</p><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>werte = [<span class="t-n">20.01</span>, <span class="t-n">19.98</span>, <span class="t-n">20.03</span>, <span class="t-n">19.97</span>]
+i = <span class="t-n">0</span>
+<span class="t-k">while</span> i &lt; <span class="t-b">len</span>(werte):
+    <span class="t-b">print</span>(werte[i])
+    i = i + <span class="t-n">1</span></code></pre></div>
+<p>Einfacher und ohne Indexfehler geht es mit <code>for w in werte: print(w)</code>.</p></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe W5: Ausreißer aussortieren</h3>
+<p>Ein Temperaturfühler liefert gelegentlich unsinnige Werte, z. B. bei einem Wackelkontakt. Übernehmen Sie nur Werte von 0 °C bis 60 °C in eine neue Liste und berechnen Sie daraus den Mittelwert.</p>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperaturen = [<span class="t-n">21.4</span>, <span class="t-n">21.6</span>, <span class="t-n">85.0</span>, <span class="t-n">21.5</span>, <span class="t-n">21.7</span>, -<span class="t-n">40.0</span>, <span class="t-n">21.6</span>]</code></pre></div>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Gültige Werte: [21.4, 21.6, 21.5, 21.7, 21.6]
+Mittelwert: 21.56 °C</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperaturen = [<span class="t-n">21.4</span>, <span class="t-n">21.6</span>, <span class="t-n">85.0</span>, <span class="t-n">21.5</span>, <span class="t-n">21.7</span>, -<span class="t-n">40.0</span>, <span class="t-n">21.6</span>]
+
+gueltig = []
+<span class="t-k">for</span> t <span class="t-k">in</span> temperaturen:
+    <span class="t-k">if</span> t &gt;= <span class="t-n">0</span> <span class="t-k">and</span> t &lt;= <span class="t-n">60</span>:
+        gueltig.append(t)
+
+mittelwert = <span class="t-b">sum</span>(gueltig) / <span class="t-b">len</span>(gueltig)
+<span class="t-b">print</span>(<span class="t-s">f&quot;Gültige Werte: {gueltig}&quot;</span>)
+<span class="t-b">print</span>(<span class="t-s">f&quot;Mittelwert: {mittelwert:.2f} °C&quot;</span>)</code></pre></div></div></details></div><div class="aufgabe"><h3><span class="sym" title="Selbst schreiben">✍️</span> Aufgabe W6: Gleitender Mittelwert</h3>
+<p>Messwerte schwanken. Ein <b>gleitender Mittelwert</b> glättet sie: Man mittelt immer drei aufeinanderfolgende Werte, dann rückt man einen Wert weiter. Geben Sie für die Liste unten alle gleitenden Mittelwerte aus.</p>
+<div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperaturen = [<span class="t-n">21.4</span>, <span class="t-n">21.6</span>, <span class="t-n">21.9</span>, <span class="t-n">22.3</span>, <span class="t-n">22.4</span>, <span class="t-n">22.8</span>]</code></pre></div>
+<p>Tipp: Bei sechs Werten gibt es vier Dreiergruppen. Die erste beginnt bei Index 0, die letzte bei Index 3.</p>
+<div class="ausg"><div class="ausg-t">Erwartete Ausgabe</div><pre>Werte 1 bis 3: 21.63 °C
+Werte 2 bis 4: 21.93 °C
+Werte 3 bis 5: 22.20 °C
+Werte 4 bis 6: 22.50 °C</pre></div>
+<details class="loes"><summary>Lösung anzeigen</summary><div class="loes-in"><div class="codebox"><button class="btn-2 kopie no-print" type="button">Kopieren</button><pre class="code"><code>temperaturen = [<span class="t-n">21.4</span>, <span class="t-n">21.6</span>, <span class="t-n">21.9</span>, <span class="t-n">22.3</span>, <span class="t-n">22.4</span>, <span class="t-n">22.8</span>]
+
+<span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-b">len</span>(temperaturen) - <span class="t-n">2</span>):
+    mittel = (temperaturen[i] + temperaturen[i + <span class="t-n">1</span>] + temperaturen[i + <span class="t-n">2</span>]) / <span class="t-n">3</span>
+    <span class="t-b">print</span>(<span class="t-s">f&quot;Werte {i + 1} bis {i + 3}: {mittel:.2f} °C&quot;</span>)</code></pre></div></div></details></div></section>
+
+  <footer class="fuss"><a href="../">Programmieren</a> · <a href="../../">alle Labore</a> · <a href="../../../">Startseite</a> · <a href="../../../impressum.html">Impressum</a></footer>
+</div>
+<script src="../../assets/fragen.js"></script>
+<script>
+(function(){
+  "use strict";
+  const FR={"l0": [{"q": "Wo erscheint die Ausgabe von <code>print</code>?", "o": ["In der Kommandozeile unten", "Im Editor oben links", "In der Variablen-Ansicht"], "r": 0, "w": "Ausgaben und Fehlermeldungen erscheinen in der Kommandozeile."}, {"q": "Unten rechts steht „Lokales Python 3“. Was bedeutet das?", "o": ["Das Programm läuft auf einem Server", "Das Programm läuft auf diesem Laptop", "Das Programm läuft auf einem Mikrocontroller"], "r": 1, "w": "Lokal heißt: auf dem eigenen Rechner. Später kann man hier auf einen Mikrocontroller umschalten."}], "l1": [{"q": "Wie schreibt man die Zahl 12,5 in Python?", "o": ["<code>12,5</code>", "<code>12.5</code>", "<code>\"12,5\"</code>"], "r": 1, "w": "Python verwendet den Punkt als Dezimaltrennzeichen. \"12,5\" wäre ein Text, mit dem man nicht rechnen kann."}, {"q": "Was ergeben <code>17 // 5</code> und <code>17 % 5</code>?", "o": ["3.4 und 2", "3 und 0.4", "3 und 2"], "r": 2, "w": "17 geteilt durch 5 ist 3 Rest 2. // liefert den ganzzahligen Teil, % den Rest."}, {"q": "Was bewirkt die Zeile <code>x = x + 1</code>?", "o": ["Sie erhöht den Wert von x um 1", "Sie prüft, ob x gleich x + 1 ist", "Sie führt zu einer Fehlermeldung"], "r": 0, "w": "Rechts wird x + 1 berechnet, das Ergebnis wird wieder in x gespeichert."}], "l2": [{"q": "Was ist der Unterschied zwischen <code>=</code> und <code>==</code>?", "o": ["<code>=</code> vergleicht, <code>==</code> weist zu", "<code>=</code> weist zu, <code>==</code> vergleicht", "Beide bedeuten in Python dasselbe"], "r": 1, "w": "x = 5 speichert 5 in x. x == 5 prüft, ob x den Wert 5 hat."}, {"q": "Woran erkennt Python, welche Zeilen zu einem <code>if</code> gehören?", "o": ["An den Klammern um den Block", "An der Leerzeile danach", "An der Einrückung der Zeilen"], "r": 2, "w": "Alles, was nach dem Doppelpunkt eingerückt ist, gehört zum if."}, {"q": "Mehrere Bedingungen einer if-elif-Kette sind wahr. Welcher Zweig wird ausgeführt?", "o": ["Nur der erste wahre Zweig", "Alle wahren Zweige", "Nur der letzte wahre Zweig"], "r": 0, "w": "Python prüft von oben nach unten und überspringt nach dem ersten Treffer den Rest."}], "l3": [{"q": "Welche Zahlen liefert <code>range(2, 6)</code>?", "o": ["2, 3, 4, 5, 6", "3, 4, 5, 6", "2, 3, 4, 5"], "r": 2, "w": "Der Startwert ist dabei, der Endwert nicht."}, {"q": "In einer while-Schleife ändert sich die Bedingung nie. Was passiert?", "o": ["Die Schleife wird übersprungen", "Die Schleife läuft endlos weiter", "Python bricht nach 100 Runden ab"], "r": 1, "w": "Eine Endlosschleife. Sie lässt sich mit dem Stopp-Knopf beenden."}, {"q": "Wann ist eine for-Schleife mit range die passende Wahl?", "o": ["Wenn die Anzahl der Durchläufe feststeht", "Wenn das Ende von einem Messwert abhängt", "Wenn das Programm keine Variablen hat"], "r": 0, "w": "Hängt das Ende von einer Bedingung ab, die sich erst im Lauf ergibt, passt while besser."}], "l4": [{"q": "Was liefert eine Funktion ohne <code>return</code>?", "o": ["<code>0</code>", "<code>None</code>", "den zuletzt berechneten Wert"], "r": 1, "w": "None steht in Python für „kein Wert“."}, {"q": "Gegeben ist <code>def leistung(spannung, strom):</code>. Beim Aufruf <code>leistung(24, 2.5)</code> hat <code>strom</code> den Wert …", "o": ["24", "2.5", "keinen Wert"], "r": 1, "w": "Die Werte werden der Reihe nach den Parametern zugeordnet: erst spannung, dann strom."}, {"q": "Kann das Hauptprogramm nach dem Aufruf auf <code>spannung</code> zugreifen?", "o": ["Ja, Parameter gelten im ganzen Programm", "Nein, Parameter gelten nur in der Funktion", "Nur wenn die Funktion print enthält"], "r": 1, "w": "Parameter und Variablen in der Funktion sind lokal. Nach außen gelangt nur, was mit return zurückgegeben wird."}], "l5": [{"q": "Gegeben ist <code>werte = [5, 8, 2]</code>. Was liefert <code>werte[2]</code>?", "o": ["8", "IndexError", "2"], "r": 2, "w": "Die Zählung beginnt bei 0: werte[0] ist 5, werte[1] ist 8, werte[2] ist 2."}, {"q": "Wie hängt man den Wert 7 an die Liste <code>werte</code> an?", "o": ["<code>werte.append(7)</code>", "<code>werte + 7</code>", "<code>append(werte, 7)</code>"], "r": 0, "w": "append ist eine Methode der Liste und wird mit Punkt an den Listennamen gehängt."}, {"q": "Was liefert <code>len([5, 8, 2])</code>?", "o": ["15", "3", "2"], "r": 1, "w": "len zählt die Werte. Die Summe liefert sum."}]};
+  for(const k in FR) Fragen.render("f-"+k, FR[k], {name:"f-"+k, titel:"Kontrollfragen",
+    falsch:"Noch nicht. Lesen Sie den Abschnitt oben noch einmal oder probieren Sie es in Thonny aus."});
+
+  // Kopieren
+  document.querySelectorAll(".kopie").forEach(b=>b.addEventListener("click",async()=>{
+    const t=b.parentElement.querySelector("code").textContent;
+    let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+      const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();
+      try{ok=document.execCommand("copy")}catch(e2){} ta.remove();
+    }
+    b.textContent=ok?"✓ Kopiert":"Bitte markieren";setTimeout(()=>b.textContent="Kopieren",1500);
+  }));
+
+})();
+</script>
+</body>
+</html>
