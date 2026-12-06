@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zustandsdiagramm aus Abkühlkurven – Labor</title>
+<meta name="description" content="Interaktives Labor: Abkühlkurven von Kupfer, Nickel und Cu-Ni-Legierungen, Haltepunkt und Knickpunkte, Zustandsdiagramm selbst konstruieren und ablesen">
+<link rel="stylesheet" href="../../assets/basis.css">
+<style>
+  /* Grundfarben und Schrift kommen aus ../../assets/basis.css.
+     Rot und Grün bleiben der Rückmeldung richtig/falsch vorbehalten.
+     Kupfer und Nickel: Kupferton und Blaugrau. */
+  :root{--cu:#C47A3A;--ni:#7F93A6;--s:#F0D55A;--lin:#1d2533;--kb:#b45309}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lin:#e7eaf0;--kb:#f59e0b}}
+  :root[data-theme="dark"]{--lin:#e7eaf0;--kb:#f59e0b}
+  [hidden]{display:none!important}
+  .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0;border-bottom:3px solid var(--fach)}
+  .tabs button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:var(--card);color:var(--ink);padding:8px 16px}
+  .tabs button[aria-selected="true"]{background:var(--fach);border-color:var(--fach);color:var(--fach-ink)}
+  .taskbox{border:1px solid var(--line);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:var(--card);padding:16px;margin-bottom:16px}
+  button{touch-action:manipulation}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--fach);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .wahl{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .wahl button{font:inherit;border:none;background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer}
+  .wahl button+button{border-left:1px solid var(--line)}
+  .wahl button[aria-pressed="true"]{background:var(--fach);color:var(--fach-ink);font-weight:600}
+  .regler{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:240px}
+  .regler label{min-width:7.2em;font-weight:600}
+  .regler input{flex:1;accent-color:var(--fach)}
+  .regler output{font-weight:700;min-width:11em;text-align:right;font-family:var(--font-head);font-size:1.15rem}
+  .einleitung{margin:0 0 12px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;margin-top:12px}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+  .panel h3{margin:0 0 6px;font-size:1.1rem}
+  canvas{width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line);image-rendering:pixelated}
+  svg{width:100%;height:auto;display:block;font-family:var(--font)}
+  svg text{fill:var(--ink)}
+  .ax{stroke:var(--ink);stroke-width:1.2;fill:none}
+  .gr{stroke:var(--line);stroke-width:1}
+  .kurve{stroke:var(--lin);stroke-width:2.2;fill:none}
+  .lin{stroke:var(--fach);stroke-width:2.6;fill:none}
+  .hilf{stroke:var(--fach);stroke-width:1.2;stroke-dasharray:5 4}
+  .mark{fill:var(--fach);stroke:var(--card);stroke-width:1.5}
+  .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .status div{background:var(--soft);border-radius:8px;padding:6px 10px}
+  .status b{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
+  .status span{font-family:var(--font-head);font-size:1.25rem;font-weight:700}
+  .legende{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);margin-top:6px}
+  .legende i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cu),var(--ni))}
+  .ereignis{min-height:2.6em;margin-top:10px}
+  .tiegel.vgl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tiegel.vgl .status{grid-template-columns:1fr}
+  .tiegel:not(.vgl) .pnr,.tiegel:not(.vgl) .pk{display:none}
+  .ptitel{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:.95rem}
+  .pk{display:inline-block;width:22px;height:4px;border-radius:2px}
+  .info{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px}
+  .info summary{cursor:pointer;font-weight:600;padding:10px 16px}
+  .info-body{padding:0 16px 12px}
+  .drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:760px){.drei{grid-template-columns:1fr}}
+  .drei>div{background:var(--soft);border-radius:8px;padding:8px 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+  .chips button:hover{background:var(--soft)}
+  .zaehler{font-family:var(--font-head);font-weight:700;font-size:1.1rem}
+  .fb{margin-top:10px}
+  input[type=number]{font:inherit;width:7em;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+  #k-svg{cursor:crosshair;touch-action:none}
+  @media (max-width:480px){.wrap{padding:12px 12px 40px}.taskbox{padding:10px}.tabs button{padding:6px 10px;font-size:.92rem}}
+  @media print{.tabs,.row,.chips,.info{display:none!important}.taskbox[hidden]{display:block!important}}
+</style>
+</head>
+<body data-fach="wc">
+<div class="wrap">
+  <header class="kopf">
+    <div class="pfad"><a href="../../">Labore</a> › <a href="../">Werkstoffkunde &amp; Chemie</a></div>
+    <h1>Zustandsdiagramm aus Abkühlkurven</h1>
+    <p>Abkühlen · Konstruieren · Ablesen · Beispiel Kupfer-Nickel</p>
+  </header>
+
+  <details class="info">
+    <summary>Das Wichtigste vorab</summary>
+    <div class="info-body">
+      <div class="drei">
+        <div><b>Haltepunkt</b><br>Ein reines Metall erstarrt bei einer festen Temperatur. Die frei werdende Kristallisationswärme gleicht die Wärmeabgabe aus, die Kurve verläuft waagerecht.</div>
+        <div><b>Knickpunkte</b><br>Eine Mischkristall-Legierung erstarrt in einem Temperaturbereich. Die Kurve knickt zweimal: Beginn und Ende der Erstarrung.</div>
+        <div><b>Zustandsdiagramm</b><br>Die Halte- und Knickpunkte vieler Abkühlkurven, über der Zusammensetzung aufgetragen. Es zeigt für jede Zusammensetzung und Temperatur die Phasen bei langsamer Abkühlung.</div>
+      </div>
+      <p class="small">Die Werte für Cu-Ni sind auf 10 °C gerundete Literaturwerte (Cu 1085 °C, Ni 1455 °C). Die Abkühlkurven sind berechnet, nicht gemessen.</p>
+    </div>
+  </details>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-abk" aria-selected="true" aria-controls="box-abk">Abkühlen</button>
+    <button role="tab" id="tab-kon" aria-selected="false" aria-controls="box-kon">Konstruieren</button>
+    <button role="tab" id="tab-abl" aria-selected="false" aria-controls="box-abl">Ablesen</button>
+  </div>
+
+  <!-- ===== Abkühlen ===== -->
+  <section class="taskbox" id="box-abk" role="tabpanel" aria-labelledby="tab-abk">
+    <p class="einleitung">Wählen Sie den Nickelgehalt und lassen Sie die Schmelze abkühlen. 0 % Ni ist reines Kupfer, 100 % Ni reines Nickel, dazwischen liegen die Legierungen. Mit „Vergleichen“ kühlen zwei Proben gleichzeitig ab. Die Farbe im Tiegel zeigt den Nickelgehalt (Skala darunter): blass = Schmelze, kräftig = Kristalle.</p>
+    <div class="row" style="margin-top:0">
+      <div class="regler"><label for="a-x">Probe 1</label><input type="range" id="a-x" min="0" max="100" step="5" value="40"><output id="a-x-out">40 % Ni (CuNi40)</output></div>
+      <div class="regler" id="b-reg" hidden><label for="b-x">Probe 2</label><input type="range" id="b-x" min="0" max="100" step="5" value="0"><output id="b-x-out">0 % Ni (reines Kupfer)</output></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="a-start">▶ Abkühlen</button>
+      <button class="btn-2" id="a-reset">Zurücksetzen</button>
+      <span class="wahl" role="group" aria-label="Tempo" id="a-tempo"><button data-v="1" aria-pressed="true">normal</button><button data-v="3" aria-pressed="false">schnell</button></span>
+      <label class="small"><input type="checkbox" id="a-vgl"> Vergleichen (zwei Proben)</label>
+      <label class="small"><input type="checkbox" id="a-dia"> Zustandsdiagramm zeigen</label>
+      <label class="small"><input type="checkbox" id="a-zus"> Zusammensetzungen zeigen</label>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Tiegel</h3>
+        <div class="tiegel" id="tiegel-wrap"></div>
+        <p class="small" style="margin:6px 0 0">Kupferfarben = kupferreicher, blaugrau = nickelreicher. Bei Legierungen ist die Skala gestreckt, damit kleine Unterschiede sichtbar werden.</p>
+      </div>
+      <div class="panel"><h3>Abkühlkurve</h3>
+        <svg id="a-svg" viewBox="0 0 520 330" role="img" aria-label="Abkühlkurve"></svg>
+        <div id="a-diabox" hidden><h3 style="margin-top:8px">Zustandsdiagramm Cu-Ni</h3><svg id="a-dsvg" viewBox="0 0 520 300" role="img" aria-label="Zustandsdiagramm mit aktuellem Punkt"></svg></div>
+      </div>
+    </div>
+    <div class="ereignis fb-hint" id="a-ev">Starten Sie die Abkühlung.</div>
+  </section>
+
+  <!-- ===== Konstruieren ===== -->
+  <section class="taskbox" id="box-kon" role="tabpanel" aria-labelledby="tab-kon" hidden>
+    <p class="einleitung" id="k-auftrag">Klicken Sie links auf einen Halte- oder Knickpunkt. Klicken Sie dann rechts auf die Stelle, an die dieser Punkt im Zustandsdiagramm gehört.</p>
+    <div class="row" style="margin-top:0">
+      <span class="zaehler" id="k-zahl">0 von 10 Punkten</span>
+      <button class="btn-2" id="k-hilfe">Tipp</button>
+      <button class="btn-2" id="k-loes">Alle Punkte einzeichnen</button>
+      <button class="btn" id="k-lin" disabled>Linien verbinden</button>
+      <button class="btn-2" id="k-neu">Neu beginnen</button>
+    </div>
+    <div class="panel" style="margin-top:12px"><svg id="k-svg" viewBox="0 0 900 470" role="img" aria-label="Abkühlkurven links, Zustandsdiagramm rechts"></svg></div>
+    <div id="k-felder" hidden>
+      <p style="margin:10px 0 0"><b>Felder benennen:</b> Klicken Sie in ein Feld des Diagramms und wählen Sie, was dort vorliegt.</p>
+      <div class="chips" id="k-chips" hidden><button data-f="S">Schmelze (S)</button><button data-f="SMK">Schmelze + Mischkristalle (S + MK)</button><button data-f="MK">Mischkristalle (MK)</button></div>
+    </div>
+    <div class="fb" id="k-fb"></div>
+  </section>
+
+  <!-- ===== Ablesen ===== -->
+  <section class="taskbox" id="box-abl" role="tabpanel" aria-labelledby="tab-abl" hidden>
+    <p class="einleitung">Lesen Sie im Zustandsdiagramm ab. Die Temperaturen dürfen um bis zu 10 °C abweichen.</p>
+    <div class="row" style="margin-top:0">
+      <span class="wahl" role="group" aria-label="Aufgabenart" id="l-art"><button data-v="phase" aria-pressed="true">Was liegt vor?</button><button data-v="temp" aria-pressed="false">Erstarrungsbereich</button></span>
+      <button class="btn" id="l-neu">Neue Aufgabe</button>
+      <span class="zaehler" id="l-zahl">0 von 0 richtig</span>
+    </div>
+    <div class="grid2">
+      <div class="panel"><svg id="l-svg" viewBox="0 0 520 330" role="img" aria-label="Zustandsdiagramm Cu-Ni"></svg></div>
+      <div class="panel">
+        <h3 id="l-frage">–</h3>
+        <div id="l-phase"><div class="chips"><button data-f="S">Schmelze (S)</button><button data-f="SMK">Schmelze + Mischkristalle</button><button data-f="MK">Mischkristalle (MK)</button></div></div>
+        <div id="l-temp" hidden>
+          <div class="row"><label>Beginn der Erstarrung <input type="number" id="l-tb" step="5" inputmode="numeric"> °C</label></div>
+          <div class="row"><label>Ende der Erstarrung <input type="number" id="l-te" step="5" inputmode="numeric"> °C</label></div>
+          <div class="row"><button class="btn" id="l-pruef">Prüfen</button></div>
+        </div>
+        <div class="fb" id="l-fb"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="fuss"><a href="../">Labore Werkstoffkunde &amp; Chemie</a> · <a href="../../">alle Labore</a> · <a href="../../../impressum.html">Impressum</a></footer>
+</div>
+
+<script>
+"use strict";
+/* ---------------- Daten Cu-Ni (Massenanteil Ni in %, °C), gerundete Literaturwerte ---------------- */
+const CUNI=[[0,1085,1085],[20,1190,1160],[40,1280,1240],[60,1350,1310],[80,1410,1380],[100,1455,1455]];
+function pchip(xs,ys){
+  const n=xs.length,h=[],d=[],m=new Array(n).fill(0);
+  for(let i=0;i<n-1;i++){h.push(xs[i+1]-xs[i]);d.push((ys[i+1]-ys[i])/h[i]);}
+  for(let i=1;i<n-1;i++){if(d[i-1]*d[i]>0){const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i]);}}
+  m[0]=d[0];m[n-1]=d[n-2];
+  return x=>{let i=0;while(i<n-2&&x>xs[i+1])i++;const t=(x-xs[i])/h[i];
+    return (2*t**3-3*t**2+1)*ys[i]+(t**3-2*t**2+t)*h[i]*m[i]+(-2*t**3+3*t**2)*ys[i+1]+(t**3-t**2)*h[i]*m[i+1];};
+}
+const LIQ=pchip(CUNI.map(r=>r[0]),CUNI.map(r=>r[1]));
+const SOL=pchip(CUNI.map(r=>r[0]),CUNI.map(r=>r[2]));
+// Umkehrung: Zusammensetzung, bei der die Linie die Temperatur T hat
+function inv(f,T){let lo=0,hi=100;if(T<=f(0))return 0;if(T>=f(100))return 100;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(f(m)<T)lo=m;else hi=m;}return (lo+hi)/2;}
+const xL=T=>inv(LIQ,T), xS=T=>inv(SOL,T);
+const xName=x=>x===0?"0 % Ni (reines Kupfer)":x===100?"100 % Ni (reines Nickel)":`${x} % Ni (CuNi${x})`;
+const rund=(v,s=10)=>Math.round(v/s)*s;
+
+/* Festanteil im Gleichgewicht (Hebelgesetz), reines Metall: Haltepunkt */
+function festanteil(x,T){
+  const TL=LIQ(x),TS=SOL(x);
+  if(T>=TL)return 0; if(T<=TS)return 1;
+  const a=xL(T),b=xS(T); return Math.min(1,Math.max(0,(x-a)/(b-a)));
+}
+/* Abkühlkurve über eine Enthalpiebilanz: H = T + L·(1 − fs) */
+function kurve(x,Tende=950){
+  const L=160,k=0.02,dt=0.05,Ta=20,TL=LIQ(x),TS=SOL(x),rein=TL-TS<0.5;
+  const TvonH=H=>{
+    if(rein){ if(H>=TL+L)return [H-L,0]; if(H<=TL)return [H,1]; return [TL,1-(H-TL)/L]; }
+    let lo=800,hi=1700; for(let j=0;j<50;j++){const m=(lo+hi)/2; if(m+L*(1-festanteil(x,m))<H)lo=m; else hi=m;}
+    const T=(lo+hi)/2; return [T,festanteil(x,T)];
+  };
+  let H=1550+L,t=0;const pts=[];
+  for(let i=0;i<5000;i++){const [T,fs]=TvonH(H);pts.push({t,T,fs});if(T<Tende)break;H-=k*(T-Ta)*dt;t+=dt;}
+  return {pts,TL,TS,rein};
+}
+
+/* ---------------- SVG-Helfer ---------------- */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function achseT(svg,x0,y0,y1,Tmin,Tmax,step,beschr=true,breite=null){
+  const yT=T=>y0-(T-Tmin)/(Tmax-Tmin)*(y0-y1);
+  for(let T=Tmin;T<=Tmax;T+=step){const y=yT(T);
+    if(breite)el("line",{x1:x0,x2:x0+breite,y1:y,y2:y,class:"gr"},svg);
+    if(beschr)el("text",{x:x0-6,y:y+4,"text-anchor":"end","font-size":12},svg,T);}
+  el("line",{x1:x0,x2:x0,y1:y0,y2:y1,class:"ax"},svg);
+  if(beschr)el("text",{x:14,y:(y0+y1)/2,"font-size":12,transform:`rotate(-90 14 ${(y0+y1)/2})`,"text-anchor":"middle"},svg,"Temperatur in °C");
+  return yT;
+}
+function diagramm(svg,box,opts={}){
+  // box: {x0,x1,y0,y1,Tmin,Tmax}
+  const {x0,x1,y0,y1,Tmin,Tmax}=box;
+  const xP=x=>x0+x/100*(x1-x0);
+  const yT=achseT(svg,x0,y0,y1,Tmin,Tmax,50,opts.tachse!==false,x1-x0);
+  for(let x=0;x<=100;x+=10){el("line",{x1:xP(x),x2:xP(x),y1:y0,y2:y1,class:"gr"},svg);el("text",{x:xP(x),y:y0+16,"text-anchor":"middle","font-size":12},svg,x);}
+  el("rect",{x:x0,y:y1,width:x1-x0,height:y0-y1,fill:"none",class:"ax"},svg);
+  el("text",{x:(x0+x1)/2,y:y0+34,"text-anchor":"middle","font-size":12},svg,"Massenanteil Nickel in %");
+  el("text",{x:x0,y:y1-6,"text-anchor":"middle","font-size":13,"font-weight":700},svg,"Cu");
+  el("text",{x:x1,y:y1-6,"text-anchor":"middle","font-size":13,"font-weight":700},svg,"Ni");
+  if(opts.linien){
+    let dl="",ds="";for(let x=0;x<=100;x+=1){dl+=(x?"L":"M")+xP(x).toFixed(1)+","+yT(LIQ(x)).toFixed(1);ds+=(x?"L":"M")+xP(x).toFixed(1)+","+yT(SOL(x)).toFixed(1);}
+    el("path",{d:dl,class:"lin"},svg);el("path",{d:ds,class:"lin"},svg);
+  }
+  if(opts.felder){
+    el("text",{x:xP(25),y:yT(1440),"font-size":14,"font-weight":700},svg,"S");
+    el("text",{x:xP(72),y:yT(1150),"font-size":14,"font-weight":700},svg,"MK");
+    el("line",{x1:xP(47),y1:yT((LIQ(47)+SOL(47))/2),x2:xP(58),y2:yT(1215),stroke:"var(--ink)","stroke-width":1},svg);el("text",{x:xP(58)+3,y:yT(1215)+12,"font-size":12,"font-weight":600},svg,"S + MK");
+  }
+  return {xP,yT};
+}
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>{const s=x===b;x.setAttribute("aria-selected",s);document.getElementById(x.getAttribute("aria-controls")).hidden=!s;});
+}));
+function wahl(id,cb){const g=document.getElementById(id);g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v);}));}
+
+/* =====================================================================
+   Abkühlen (eine Probe oder zwei Proben im Vergleich)
+   ===================================================================== */
+const W=96,Hh=64;
+function hex(h){h=h.trim().replace("#","");return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}
+const CU=hex("#C47A3A"),NI=hex("#7F93A6");
+const KFARBE={a:"var(--lin)",b:"var(--kb)"};
+const xKurz=x=>x===0?"reines Kupfer":x===100?"reines Nickel":"CuNi"+x;
+const gross=s=>s[0].toUpperCase()+s.slice(1);
+function probeHTML(id,nr){return `<div class="probe" id="p-${id}"${id==="b"?" hidden":""}>
+  <div class="ptitel"><i class="pk" style="background:${KFARBE[id]}"></i><span class="pnr">Probe ${nr}: </span><b id="${id}-name"></b></div>
+  <canvas id="${id}-cv" width="192" height="128" aria-label="Tiegel Probe ${nr}"></canvas>
+  <div class="legende"><span id="${id}-lo"></span><i></i><span id="${id}-hi"></span></div>
+  <div class="status"><div><b>Temperatur</b><span id="${id}-T">–</span></div><div><b>Zustand</b><span id="${id}-zst">–</span></div><div><b>erstarrt</b><span id="${id}-fs">–</span></div></div>
+  <div class="status" id="${id}-zusbox" hidden><div><b>Kristalle, die gerade entstehen</b><span id="${id}-xs">–</span></div><div><b>Restschmelze</b><span id="${id}-xl">–</span></div></div>
+</div>`;}
+document.getElementById("tiegel-wrap").innerHTML=probeHTML("a",1)+probeHTML("b",2);
+function neueProbe(id,x){const cv=document.getElementById(id+"-cv"),ctx=cv.getContext("2d"),off=document.createElement("canvas");off.width=W;off.height=Hh;
+  return {id,x,k:null,pix:null,ev:new Set(),cv,ctx,img:ctx.createImageData(W,Hh),off,SK:[0,100]};}
+const PR={a:neueProbe("a",40),b:neueProbe("b",0)};
+const A={i:0,lauf:false,tempo:1,raf:0,vgl:false};
+const aktiv=()=>A.vgl?[PR.a,PR.b]:[PR.a];
+const nMax=()=>Math.max(...aktiv().map(P=>P.k.pts.length-1));
+const pt=P=>P.k.pts[Math.min(A.i,P.k.pts.length-1)];
+// Farbskala gestreckt um den Nickelgehalt der Legierung (±20 %), damit kleine Unterschiede sichtbar werden
+function skala(P){P.SK=P.k.rein?[0,100]:[Math.max(0,P.x-20),Math.min(100,P.x+20)];
+  document.getElementById(P.id+"-lo").textContent=P.SK[0]+" % Ni";document.getElementById(P.id+"-hi").textContent=P.SK[1]+" % Ni";}
+function farbe(x,SK){const f=Math.min(1,Math.max(0,(x-SK[0])/(SK[1]-SK[0])));return [0,1,2].map(i=>CU[i]+(NI[i]-CU[i])*f);}
+function keime(){
+  // Pixel nach Abstand zum nächsten Keim ordnen, mit etwas Rauschen (unregelmäßiges Wachstum)
+  const n=9,ks=[];for(let i=0;i<n;i++)ks.push([Math.random()*W,Math.random()*Hh]);
+  const p=[];for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){let best=1e9,id=0;for(let i=0;i<n;i++){const d=Math.hypot(x-ks[i][0],y-ks[i][1]);if(d<best){best=d;id=i;}}p.push({x,y,d:best+Math.random()*2.5,korn:id,c:null});}
+  const rang=[...p.keys()].sort((a,b)=>p[a].d-p[b].d);
+  return {p,rang,nfest:0};
+}
+function setEv(t,cls){const e=document.getElementById("a-ev");e.className="ereignis "+cls;e.textContent=t;}
+function aNeu(){
+  cancelAnimationFrame(A.raf);A.lauf=false;A.i=0;
+  for(const P of aktiv()){P.k=kurve(P.x);skala(P);P.pix=keime();P.ev=new Set();document.getElementById(P.id+"-name").textContent=xKurz(P.x);}
+  document.getElementById("p-b").hidden=!A.vgl;document.getElementById("b-reg").hidden=!A.vgl;
+  document.getElementById("tiegel-wrap").classList.toggle("vgl",A.vgl);
+  document.getElementById("a-start").textContent="▶ Abkühlen";
+  aZeichneAlles();
+  setEv(A.vgl?"Starten Sie die Abkühlung. Vergleichen Sie die beiden Kurven: Wo bleibt die Temperatur stehen, wo knickt die Kurve nur ab?"
+             :"Starten Sie die Abkühlung. Achten Sie darauf, wann die ersten Kristalle entstehen und was dann mit der Kurve passiert.","fb-hint");
+}
+function aZeichneAlles(){aZeichneKurve();aktiv().forEach(P=>{aZeichneTiegel(P);aStatus(P);});aDia();}
+const AB={x0:58,x1:505,y0:290,y1:20,Tmin:950,Tmax:1550};
+function aZeichneKurve(){
+  const svg=document.getElementById("a-svg");svg.innerHTML="";
+  const {x0,x1,y0,y1,Tmin,Tmax}=AB,ps=aktiv(),tmax=Math.max(...ps.map(P=>P.k.pts[P.k.pts.length-1].t));
+  const yT=achseT(svg,x0,y0,y1,Tmin,Tmax,50,true,x1-x0);
+  el("line",{x1:x0,x2:x1,y1:y0,y2:y0,class:"ax"},svg);
+  el("text",{x:(x0+x1)/2,y:y0+22,"text-anchor":"middle","font-size":12},svg,"Zeit →");
+  const xt=t=>x0+t/tmax*(x1-x0);
+  for(const P of ps){
+    const pts=P.k.pts,ie=Math.min(A.i,pts.length-1),{TL,TS,rein}=P.k;
+    let d="";for(let j=0;j<=ie;j++)d+=(j?"L":"M")+xt(pts[j].t).toFixed(1)+","+yT(pts[j].T).toFixed(1);
+    el("path",{d,class:"kurve",style:`stroke:${KFARBE[P.id]}`},svg);
+    // Halte-/Knickpunkte markieren, sobald durchlaufen
+    const markiere=(T,txt,dy)=>{const j=pts.findIndex(q=>q.T<=T+0.3);if(j<0||j>ie)return;const cx=xt(pts[j].t),cy=yT(T);
+      el("line",{x1:x0,x2:cx,y1:cy,y2:cy,class:"hilf"},svg);el("circle",{cx,cy,r:5,class:"mark"},svg);
+      el("text",{x:cx+10,y:cy+dy,"font-size":13,"font-weight":600},svg,txt);};
+    if(rein){
+      const j0=pts.findIndex(q=>q.fs>0.001);
+      if(j0>=0&&j0<=ie){const je=pts.findIndex(q=>q.fs>=0.999),j1=je<0?ie:Math.min(ie,je);
+        el("line",{x1:xt(pts[j0].t),x2:xt(pts[j1].t),y1:yT(TL),y2:yT(TL),stroke:"var(--fach)","stroke-width":7,opacity:.35},svg);
+        el("text",{x:xt(pts[j0].t),y:yT(TL)-12,"font-size":13,"font-weight":600},svg,`Haltepunkt ${rund(TL,5)} °C`);}
+    }else{markiere(TL,`Knickpunkt ${rund(TL)} °C (Beginn)`,-8);markiere(TS,`Knickpunkt ${rund(TS)} °C (Ende)`,16);}
+    const p=pts[ie];el("circle",{cx:xt(p.t),cy:yT(p.T),r:5.5,fill:KFARBE[P.id],stroke:"var(--card)","stroke-width":1.5},svg);
+  }
+  if(A.vgl)ps.forEach((P,i)=>{const y=y1+22+i*20;
+    el("line",{x1:x1-150,x2:x1-122,y1:y,y2:y,stroke:KFARBE[P.id],"stroke-width":3},svg);
+    el("text",{x:x1-116,y:y+4,"font-size":13,"font-weight":600},svg,`Probe ${i+1}: ${xKurz(P.x)}`);});
+}
+function aZeichneTiegel(P){
+  const X=P.pix,p=X.p,q0=pt(P),fs=q0.fs,T=q0.T;
+  const soll=Math.round(fs*p.length);
+  // Gleichgewicht (sehr langsame Abkühlung): Alle Kristalle haben in jedem Moment dieselbe Zusammensetzung,
+  // die an der Soliduslinie. Nach dem Erstarren haben sie die Zusammensetzung der Legierung.
+  const cK=P.k.rein||fs>=0.999?P.x:xS(T);
+  while(X.nfest<soll){p[X.rang[X.nfest]].c=cK;X.nfest++;}
+  const cl=P.k.rein?P.x:(fs>0?xL(T):P.x);
+  const fl=farbe(cl,P.SK),fk=farbe(cK,P.SK),d=P.img.data;
+  for(const q of p){const o=4*(q.y*W+q.x);let r,g,b;
+    if(q.c==null){const s=0.55+Math.random()*0.12;r=fl[0]+(255-fl[0])*s;g=fl[1]+(255-fl[1])*s;b=fl[2]+(255-fl[2])*s;}
+    else{[r,g,b]=fk;}
+    d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255;}
+  // Korngrenzen zwischen festen Pixeln
+  for(const q of p){if(q.c==null)continue;for(const [dx,dy] of [[1,0],[0,1]]){const xx=q.x+dx,yy=q.y+dy;if(xx>=W||yy>=Hh)continue;const r2=p[yy*W+xx];if(r2.c!=null&&r2.korn!==q.korn){const o=4*(q.y*W+q.x);d[o]=d[o+1]=d[o+2]=40;}}}
+  P.off.getContext("2d").putImageData(P.img,0,0);
+  P.ctx.imageSmoothingEnabled=false;P.ctx.clearRect(0,0,P.cv.width,P.cv.height);P.ctx.drawImage(P.off,0,0,P.cv.width,P.cv.height);
+}
+function zustand(fs){return fs<=0.0005?"Schmelze":fs>=0.9995?"Mischkristalle":"Schmelze + Kristalle";}
+function aStatus(P){
+  const q=pt(P),$=s=>document.getElementById(P.id+s);
+  $("-T").textContent=Math.round(q.T)+" °C";
+  let z=zustand(q.fs);if(P.k.rein&&q.fs>=0.9995)z=P.x===0?"Kupferkristalle":"Nickelkristalle";
+  $("-zst").textContent=z;
+  $("-fs").textContent=Math.round(q.fs*100)+" %";
+  const zus=document.getElementById("a-zus").checked&&!P.k.rein;
+  $("-zusbox").hidden=!zus;
+  if(zus){const da=q.fs>0&&q.fs<1;
+    $("-xs").textContent=da?Math.round(xS(q.T))+" % Ni":"–";
+    $("-xl").textContent=da?Math.round(xL(q.T))+" % Ni":(q.fs===0?Math.round(P.x)+" % Ni":"–");}
+}
+function aDia(){
+  const box=document.getElementById("a-diabox");box.hidden=!document.getElementById("a-dia").checked;if(box.hidden)return;
+  const svg=document.getElementById("a-dsvg");svg.innerHTML="";
+  const {xP,yT}=diagramm(svg,{x0:58,x1:505,y0:250,y1:22,Tmin:1000,Tmax:1550},{linien:true,felder:true});
+  for(const P of aktiv()){
+    el("line",{x1:xP(P.x),x2:xP(P.x),y1:yT(1000),y2:yT(1550),stroke:KFARBE[P.id],"stroke-width":1.4,"stroke-dasharray":"5 4"},svg);
+    const T=Math.max(1000,pt(P).T);el("circle",{cx:xP(P.x),cy:yT(T),r:6,fill:KFARBE[P.id],stroke:"var(--card)","stroke-width":1.5},svg);
+  }
+}
+function aEreignisse(P){
+  const q=pt(P),{TL,TS,rein}=P.k,x=P.x,vor=A.vgl?gross(xKurz(x))+": ":"";
+  const ev=(key,txt)=>{if(!P.ev.has(key)){P.ev.add(key);setEv(vor+txt,"fb-hint");}};
+  if(rein){
+    if(q.fs>0.001)ev("b",`Bei ${rund(TL,5)} °C erstarrt das reine ${x===0?"Kupfer":"Nickel"}. Die frei werdende Kristallisationswärme gleicht die Wärmeabgabe aus: Die Temperatur bleibt stehen (Haltepunkt).`);
+    if(q.fs>=0.999)ev("e","Alles ist erstarrt. Jetzt wird keine Kristallisationswärme mehr frei, die Temperatur sinkt weiter.");
+  }else{
+    if(q.fs>0.001)ev("b",`Knickpunkt bei ${rund(TL)} °C: Die ersten Mischkristalle entstehen. Sie enthalten mehr Nickel (blaugrau) als die Schmelze. Die Kurve wird flacher, weil Kristallisationswärme frei wird.`);
+    if(q.fs>0.5)ev("m","Die Restschmelze wird immer kupferreicher (kupferfarbener). Eine kupferreichere Schmelze erstarrt erst bei tieferer Temperatur, deshalb muss die Temperatur weiter sinken. Die Kristalle nehmen dabei ebenfalls Kupfer auf.");
+    if(q.fs>=0.999)ev("e",`Knickpunkt bei ${rund(TS)} °C: Die letzte Schmelze ist erstarrt. Alle Mischkristalle haben jetzt ${x} % Ni, wie die Legierung. Ab hier ändert sich im Gefüge nichts mehr, nur die Temperatur sinkt.`);
+  }
+}
+function aSchritt(){
+  if(!A.lauf)return;
+  A.i=Math.min(nMax(),A.i+A.tempo);
+  aZeichneAlles();aktiv().forEach(aEreignisse);
+  if(A.i>=nMax()){A.lauf=false;document.getElementById("a-start").textContent="▶ Abkühlen";return;}
+  A.raf=requestAnimationFrame(aSchritt);
+}
+document.getElementById("a-start").addEventListener("click",()=>{
+  if(A.i>=nMax())aNeu();
+  A.lauf=!A.lauf;document.getElementById("a-start").textContent=A.lauf?"⏸ Anhalten":"▶ Weiter";
+  if(A.lauf)A.raf=requestAnimationFrame(aSchritt);
+});
+document.getElementById("a-reset").addEventListener("click",aNeu);
+for(const id of ["a","b"])document.getElementById(id+"-x").addEventListener("input",e=>{PR[id].x=+e.target.value;document.getElementById(id+"-x-out").textContent=xName(PR[id].x);aNeu();});
+document.getElementById("a-vgl").addEventListener("change",e=>{A.vgl=e.target.checked;aNeu();});
+wahl("a-tempo",v=>A.tempo=+v);
+document.getElementById("a-dia").addEventListener("change",aDia);
+document.getElementById("a-zus").addEventListener("change",()=>aktiv().forEach(aStatus));
+
+/* =====================================================================
+   Konstruieren
+   ===================================================================== */
+const K={sel:null,gesetzt:new Set(),linien:false,feld:null,felderOk:new Set()};
+const KB={l:{x0:62,x1:420},r:{x0:500,x1:860},y0:420,y1:40,Tmin:950,Tmax:1550};
+const kyT=T=>KB.y0-(T-KB.Tmin)/(KB.Tmax-KB.Tmin)*(KB.y0-KB.y1);
+const kxP=x=>KB.r.x0+x/100*(KB.r.x1-KB.r.x0);
+// Zielpunkte: jede Kurve (0…100 % Ni in 20er-Schritten) liefert Beginn und Ende (reine Metalle: nur einen Haltepunkt)
+const KPKT=[];CUNI.forEach(([x,TL,TS])=>{KPKT.push({id:x+"o",x,T:TL,art:TL===TS?"Haltepunkt":"Beginn"});if(TL!==TS)KPKT.push({id:x+"u",x,T:TS,art:"Ende"});});
+const KKURVEN=CUNI.map(([x],i)=>{const k=kurve(x);const n=k.pts.findIndex(q=>q.T<SOL(x)-70);return {x,pts:k.pts.slice(0,n<0?undefined:n),off:i*54};});
+const ktmax=Math.max(...KKURVEN.map(k=>k.pts[k.pts.length-1].t));
+const kxt=(k,t)=>KB.l.x0+8+k.off+t/ktmax*(KB.l.x1-KB.l.x0-8-5*54-20);
+function kZeichne(){
+  const svg=document.getElementById("k-svg");svg.innerHTML="";
+  // linke Achse + Kurven
+  achseT(svg,KB.l.x0,KB.y0,KB.y1,KB.Tmin,KB.Tmax,50,true,KB.l.x1-KB.l.x0);
+  el("line",{x1:KB.l.x0,x2:KB.l.x1,y1:KB.y0,y2:KB.y0,class:"ax"},svg);
+  el("text",{x:(KB.l.x0+KB.l.x1)/2,y:KB.y0+22,"text-anchor":"middle","font-size":12},svg,"Zeit →");
+  el("text",{x:(KB.l.x0+KB.l.x1)/2,y:16,"text-anchor":"middle","font-size":14,"font-weight":700},svg,"Abkühlkurven");
+  el("text",{x:(KB.r.x0+KB.r.x1)/2,y:16,"text-anchor":"middle","font-size":14,"font-weight":700},svg,"Zustandsdiagramm Cu-Ni");
+  for(const k of KKURVEN){
+    let d="";k.pts.forEach((q,j)=>d+=(j?"L":"M")+kxt(k,q.t).toFixed(1)+","+kyT(q.T).toFixed(1));
+    el("path",{d,class:"kurve"},svg);
+    el("text",{x:kxt(k,0)+2,y:KB.y1-6,"font-size":11.5,"font-weight":600},svg,k.x===0?"reines Cu":k.x===100?"reines Ni":k.x+" % Ni");
+  }
+  // rechtes Diagramm
+  diagramm(svg,{x0:KB.r.x0,x1:KB.r.x1,y0:KB.y0,y1:KB.y1,Tmin:KB.Tmin,Tmax:KB.Tmax},{tachse:false,linien:K.linien});
+  // anklickbare Punkte auf den Kurven
+  for(const p of KPKT){
+    const k=KKURVEN.find(q=>q.x===p.x);const j=k.pts.findIndex(q=>q.T<=p.T+0.3);const cx=kxt(k,k.pts[j].t),cy=kyT(p.T);p.cx=cx;
+    const gesetzt=K.gesetzt.has(p.id),gew=K.sel===p.id;
+    if(gew||gesetzt){el("line",{x1:cx,x2:gesetzt?kxP(p.x):KB.r.x1,y1:cy,y2:cy,class:"hilf",opacity:gesetzt?.45:1},svg);}
+    const c=el("circle",{cx,cy,r:gew?8:6,fill:gesetzt?"var(--fach)":"var(--card)",stroke:"var(--fach)","stroke-width":2.5,style:"cursor:pointer"},svg);
+    c.dataset.p=p.id;
+    if(gesetzt)el("circle",{cx:kxP(p.x),cy,r:5.5,class:"mark"},svg);
+  }
+  if(K.linien&&K.felderOk.size){
+    const lab={S:[25,1450,"S"],MK:[72,1120,"MK"],SMK:[56,1215,"S + MK"]};
+    for(const f of K.felderOk){const [x,T,t]=lab[f];el("text",{x:kxP(x),y:kyT(T),"font-size":14,"font-weight":700,fill:"var(--fach)"},svg,t);}
+  }
+  if(K.feld){el("circle",{cx:K.feld.cx,cy:K.feld.cy,r:6,fill:"none",stroke:"var(--ink)","stroke-width":2},svg);}
+  document.getElementById("k-zahl").textContent=`${K.gesetzt.size} von ${KPKT.length} Punkten`;
+  document.getElementById("k-lin").disabled=K.gesetzt.size<KPKT.length||K.linien;
+}
+function kFb(t,cls){const e=document.getElementById("k-fb");e.className="fb "+cls;e.textContent=t;}
+function svgPunkt(svg,ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+document.getElementById("k-svg").addEventListener("pointerdown",ev=>{
+  const svg=ev.currentTarget,P=svgPunkt(svg,ev);
+  // 1) Punkt auf einer Kurve gewählt?
+  let best=null,bd=1e9;for(const p of KPKT){if(K.gesetzt.has(p.id))continue;const d=Math.hypot(P.x-p.cx,P.y-kyT(p.T));if(d<bd){bd=d;best=p;}}
+  if(P.x<KB.l.x1+10){
+    if(best&&bd<18){K.sel=best.id;kFb(`Gewählt: ${best.art==="Haltepunkt"?"Haltepunkt":"Knickpunkt ("+best.art+" der Erstarrung)"} der Kurve mit ${best.x} % Ni. Klicken Sie jetzt rechts an die passende Stelle.`,"fb-hint");}
+    else kFb("Klicken Sie genau auf einen der Kreise an einem Halte- oder Knickpunkt.","fb-hint");
+    kZeichne();return;
+  }
+  // 2) Klick im Diagramm
+  if(P.x>=KB.r.x0&&P.x<=KB.r.x1&&P.y>=KB.y1&&P.y<=KB.y0){
+    const x=(P.x-KB.r.x0)/(KB.r.x1-KB.r.x0)*100,T=KB.Tmin+(KB.y0-P.y)/(KB.y0-KB.y1)*(KB.Tmax-KB.Tmin);
+    if(K.linien){kFeld(x,T,P);return;}
+    if(!K.sel){kFb("Wählen Sie zuerst links einen Halte- oder Knickpunkt.","fb-hint");return;}
+    const p=KPKT.find(q=>q.id===K.sel);
+    const okx=Math.abs(x-p.x)<=4,okT=Math.abs(T-p.T)<=20;
+    if(okx&&okT){K.gesetzt.add(p.id);K.sel=null;
+      kFb(K.gesetzt.size<KPKT.length?`Richtig: ${p.T} °C bei ${p.x} % Ni.`:"Alle Punkte sind eingezeichnet. Verbinden Sie jetzt die Linien.","fb-ok");}
+    else if(!okx)kFb(`Noch nicht: Die Kurve gehört zur Legierung mit ${p.x} % Ni. Der Punkt muss auf die Senkrechte bei ${p.x} %.`,"fb-bad");
+    else kFb("Die Senkrechte stimmt, aber nicht die Höhe. Gehen Sie vom Punkt auf der Kurve waagerecht hinüber.","fb-bad");
+    kZeichne();
+  }
+});
+function feldVon(x,T){if(T>LIQ(x))return "S";if(T<SOL(x))return "MK";return "SMK";}
+function kFeld(x,T,P){K.feld={x,T,cx:P.x,cy:P.y};document.getElementById("k-chips").hidden=false;kFb("Was liegt an diesem Punkt vor?","fb-hint");kZeichne();}
+document.querySelectorAll("#k-chips button").forEach(b=>b.addEventListener("click",()=>{
+  if(!K.feld)return;const soll=feldVon(K.feld.x,K.feld.T);
+  const name={S:"Schmelze",SMK:"Schmelze + Mischkristalle",MK:"Mischkristalle"};
+  if(b.dataset.f===soll){K.felderOk.add(soll);kFb(`Richtig: ${name[soll]}.`+(K.felderOk.size===3?" Alle drei Felder sind benannt. Die obere Linie heißt Liquiduslinie (Beginn der Erstarrung), die untere Soliduslinie (Ende der Erstarrung).":""),"fb-ok");}
+  else{const hin=soll==="S"?"Der Punkt liegt über der oberen Linie (Beginn der Erstarrung).":soll==="MK"?"Der Punkt liegt unter der unteren Linie (Ende der Erstarrung).":"Der Punkt liegt zwischen den beiden Linien.";kFb("Noch nicht. "+hin,"fb-bad");}
+  K.feld=null;document.getElementById("k-chips").hidden=true;kZeichne();
+}));
+document.getElementById("k-lin").addEventListener("click",()=>{K.linien=true;document.getElementById("k-felder").hidden=false;
+  kFb("Die oberen Punkte ergeben die Liquiduslinie, die unteren die Soliduslinie. Bei den reinen Metallen fallen Beginn und Ende zusammen, deshalb treffen sich die Linien an den Rändern.","fb-ok");kZeichne();});
+document.getElementById("k-loes").addEventListener("click",()=>{KPKT.forEach(p=>K.gesetzt.add(p.id));K.sel=null;kFb("Alle Punkte sind eingezeichnet. Verbinden Sie jetzt die Linien.","fb-hint");kZeichne();});
+document.getElementById("k-neu").addEventListener("click",()=>{K.sel=null;K.gesetzt.clear();K.linien=false;K.feld=null;K.felderOk.clear();document.getElementById("k-felder").hidden=true;document.getElementById("k-chips").hidden=true;kFb("","");kZeichne();});
+document.getElementById("k-hilfe").addEventListener("click",()=>kFb("Jede Kurve gehört zu genau einer Senkrechten im Diagramm (0, 20, 40 … % Ni). Übertragen Sie die Temperatur des Punktes waagerecht. Reine Metalle haben einen Haltepunkt, Legierungen zwei Knickpunkte.","fb-hint"));
+
+/* =====================================================================
+   Ablesen
+   ===================================================================== */
+const L={art:"phase",auf:null,n:0,ok:0,fertig:false};
+function lZeichne(){
+  const svg=document.getElementById("l-svg");svg.innerHTML="";
+  const {xP,yT}=diagramm(svg,{x0:58,x1:505,y0:270,y1:22,Tmin:1000,Tmax:1500},{linien:true});
+  const a=L.auf;if(!a)return;
+  if(L.art==="phase"){el("circle",{cx:xP(a.x),cy:yT(a.T),r:7,class:"mark"},svg);el("text",{x:xP(a.x)+10,y:yT(a.T)-8,"font-size":13,"font-weight":700},svg,"P");}
+  else{el("line",{x1:xP(a.x),x2:xP(a.x),y1:yT(1000),y2:yT(1500),class:"hilf"},svg);}
+  if(L.fertig&&L.art==="temp"){for(const T of [LIQ(a.x),SOL(a.x)]){el("line",{x1:xP(0),x2:xP(a.x),y1:yT(T),y2:yT(T),class:"hilf"},svg);el("circle",{cx:xP(a.x),cy:yT(T),r:5,class:"mark"},svg);}}
+}
+function lNeu(){
+  L.fertig=false;document.getElementById("l-fb").className="fb";document.getElementById("l-fb").textContent="";
+  if(L.art==="phase"){
+    const ziel=["S","SMK","MK"][Math.floor(Math.random()*3)];let x,T;
+    for(let k=0;k<500;k++){x=5+5*Math.floor(Math.random()*19);
+      if(ziel==="SMK"){const lo=SOL(x),hi=LIQ(x);if(hi-lo<15)continue;T=rund(lo+(hi-lo)*(0.3+0.4*Math.random()),5);}
+      else if(ziel==="S"){T=rund(LIQ(x)+20+Math.random()*(1490-LIQ(x)-20),10);if(T>1490||T<LIQ(x)+15)continue;}
+      else{T=rund(1010+Math.random()*(SOL(x)-30-1010),10);if(T>SOL(x)-15)continue;}
+      if(feldVon(x,T)===ziel)break;}
+    L.auf={x,T};document.getElementById("l-frage").textContent=`Punkt P: ${x} % Ni bei ${T} °C. Was liegt vor?`;
+  }else{
+    const x=10+10*Math.floor(Math.random()*9);L.auf={x};
+    document.getElementById("l-frage").textContent=`Die Legierung CuNi${x} (${x} % Ni) kühlt langsam ab. Lesen Sie Beginn und Ende der Erstarrung ab.`;
+    document.getElementById("l-tb").value="";document.getElementById("l-te").value="";
+  }
+  document.getElementById("l-phase").hidden=L.art!=="phase";document.getElementById("l-temp").hidden=L.art!=="temp";
+  lZeichne();
+}
+function lWertung(ok,txt){
+  const fb=document.getElementById("l-fb");if(L.fertig)return;L.fertig=true;L.n++;if(ok)L.ok++;
+  fb.className="fb "+(ok?"fb-ok":"fb-bad");fb.textContent=txt;
+  document.getElementById("l-zahl").textContent=`${L.ok} von ${L.n} richtig`;lZeichne();
+}
+document.querySelectorAll("#l-phase button").forEach(b=>b.addEventListener("click",()=>{
+  const a=L.auf,soll=feldVon(a.x,a.T);
+  const tl=rund(LIQ(a.x)),ts=rund(SOL(a.x));
+  const name={S:"Schmelze",SMK:"Schmelze + Mischkristalle",MK:"Mischkristalle"};
+  const erk=`Bei ${a.x} % Ni beginnt die Erstarrung bei etwa ${tl} °C und endet bei etwa ${ts} °C. P liegt bei ${a.T} °C, also ${soll==="S"?"darüber":soll==="MK"?"darunter":"dazwischen"}: ${name[soll]}.`;
+  lWertung(b.dataset.f===soll,(b.dataset.f===soll?"Richtig. ":"Nicht ganz. ")+erk);
+}));
+document.getElementById("l-pruef").addEventListener("click",()=>{
+  const a=L.auf,tb=+document.getElementById("l-tb").value,te=+document.getElementById("l-te").value;
+  if(!document.getElementById("l-tb").value||!document.getElementById("l-te").value){const fb=document.getElementById("l-fb");fb.className="fb fb-hint";fb.textContent="Bitte beide Temperaturen eintragen.";return;}
+  const TL=LIQ(a.x),TS=SOL(a.x),ok=Math.abs(tb-TL)<=10&&Math.abs(te-TS)<=10;
+  lWertung(ok,(ok?"Richtig. ":"Nicht ganz. ")+`Beginn an der Liquiduslinie bei etwa ${rund(TL,5)} °C, Ende an der Soliduslinie bei etwa ${rund(TS,5)} °C.`);
+});
+wahl("l-art",v=>{L.art=v;lNeu();});
+document.getElementById("l-neu").addEventListener("click",lNeu);
+
+/* ---------------- Start ---------------- */
+aNeu();kZeichne();lNeu();
+</script>
+</body>
+</html>
