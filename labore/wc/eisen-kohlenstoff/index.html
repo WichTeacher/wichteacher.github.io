@@ -97,8 +97,27 @@
   .anteile{margin-top:12px}
   .anteile h3{margin:0 0 2px;font-size:1.05rem;color:var(--fach)}
 
-  /* Abkühlen */
-  .kurve canvas{width:100%;height:240px;display:block;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  /* Abkühlen: Diagramm und Kurve mit gleicher Temperaturachse */
+  .paar{display:grid;grid-template-columns:640fr 420fr;gap:0 10px;margin-top:12px;align-items:start}
+  .paar h3,h3.zw{margin:0 0 4px;font-size:1.05rem;color:var(--fach)}
+  h3.zw{margin-top:10px}
+  @media (max-width:700px){.paar{grid-template-columns:1fr}}
+  .dia .proj{stroke:var(--muted);stroke-width:1.1;stroke-dasharray:3 3}
+  .dia .marke circle{fill:var(--card);stroke:var(--fach);stroke-width:2.2}
+  .dia .marke text{font-size:12px;font-weight:700;fill:var(--fach)}
+  .dia .kv{fill:none;stroke:var(--fach);stroke-width:3;stroke-linejoin:round}
+  .dia .kvg{fill:none;stroke:var(--muted);stroke-width:2;opacity:.45;stroke-linejoin:round}
+  .dia .ev{fill:var(--fach)}
+  .dia text.halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+  .reihe{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+  .reihe figure{margin:0;text-align:center;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:4px}
+  .reihe figure:hover{background:var(--soft)}
+  .reihe figure.aktiv{border-color:var(--fach)}
+  .reihe canvas{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid #2a2f38;display:block}
+  .reihe figcaption{font-size:.8rem;line-height:1.25;margin-top:3px}
+  .reihe figcaption b{color:var(--fach);font-size:.9rem}
+  .reihe figcaption small{display:block;color:var(--muted)}
+  .nur-druck{display:none}
   .ereignisse{margin:8px 0 0;padding-left:1.3em;font-size:.95rem}
   .ereignisse li{margin:2px 0}
   .ereignisse li.neu{font-weight:600}
@@ -145,7 +164,15 @@
   .drei b{color:var(--fach);font-family:var(--font-head);font-size:1.1rem}
   @media (max-width:700px){.drei{grid-template-columns:1fr}}
   @media (max-width:480px){.wrap{padding:12px 12px 40px}.taskbox{padding:10px}.tabs button{padding:6px 10px;font-size:.92rem}.regler{min-width:100%;gap:6px}.regler label{min-width:5.6em}.listen{grid-template-columns:1fr}}
-  @media print{.tabs,.row,.chips{display:none!important}.taskbox[hidden]{display:block!important}}
+  @media print{.tabs,.row,.chips{display:none!important}.taskbox[hidden]{display:block!important}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body.druck-abk .info,body.druck-abk .kopf,body.druck-abk .fuss,body.druck-abk .taskbox:not(#box-abk),
+    body.druck-abk #box-abk .einleitung,body.druck-abk #box-abk .fragen,body.druck-abk #box-abk .grenze,body.druck-abk .abk-unten .mikro,body.druck-abk #box-abk .small{display:none!important}
+    body.druck-abk #box-abk{display:block!important;border:none;padding:0}
+    body.druck-abk .abk-unten{grid-template-columns:1fr}
+    body.druck-abk .nur-druck{display:block;margin:0 0 8px;font-size:1.4rem}
+    body.druck-abk .reihe{grid-template-columns:repeat(6,1fr)}
+    body.druck-abk .paar{grid-template-columns:640fr 420fr}}
 </style>
 </head>
 <body data-fach="wc">
@@ -166,7 +193,7 @@
       </div>
       <p><b>Vergleich aus der Werkstatt:</b> In einem Holzlager liegen Massivholzbretter und Sperrholzplatten. Die Stoffe sind Holz und Leim, das entspricht den Phasen. In die Hand nimmt man aber Bretter und Platten, das entspricht den Gefügebestandteilen. Ein Massivholzbrett besteht aus einem Stoff, eine Sperrholzplatte aus zwei Stoffen in Schichten. Genauso ist ein Ferritkorn Phase und Gefügebestandteil zugleich. Perlit ist die Sperrholzplatte des Stahls: dünne Schichten aus Ferrit und Zementit.</p>
       <p class="info-tip"><b>Merke:</b> Ferrit, Austenit und Zementit sind Phasen und können zugleich Gefügebestandteile sein. Perlit und Ledeburit sind <i>nur</i> Gefügebestandteile: Sie bestehen jeweils aus zwei Phasen. Die Felder im Diagramm sind Phasenfelder.</p>
-      <p class="info-tip"><b>So arbeiten Sie mit dem Labor:</b> Unter <i>Erkunden</i> klicken Sie einen Punkt ins Diagramm und betrachten dasselbe Schliffbild durch die Phasenbrille und durch die Gefügebrille. Unter <i>Abkühlen</i> sehen Sie, wie das Gefüge entsteht. <i>Begriffe</i> erklärt jeden Fachbegriff verständlich oder fachlich und zeigt ihn im Diagramm.</p>
+      <p class="info-tip"><b>So arbeiten Sie mit dem Labor:</b> Unter <i>Erkunden</i> klicken Sie einen Punkt ins Diagramm und betrachten dasselbe Schliffbild als Skizze, durch die Phasenbrille und durch die Gefügebrille. Unter <i>Abkühlen</i> sehen Sie, wie das Gefüge entsteht. <i>Begriffe</i> erklärt jeden Fachbegriff verständlich oder fachlich und zeigt ihn im Diagramm.</p>
     </div>
   </details>
 
@@ -201,7 +228,7 @@
       </div>
       <div class="mikro">
         <span class="wahl" role="group" aria-label="Ansicht" id="e-ansicht">
-          <button data-v="mikro" aria-pressed="false">Mikroskop</button><button data-v="phase" aria-pressed="true">Phasenbrille</button><button data-v="gef" aria-pressed="false">Gefügebrille</button>
+          <button data-v="mikro" aria-pressed="false">Skizze</button><button data-v="phase" aria-pressed="true">Phasenbrille</button><button data-v="gef" aria-pressed="false">Gefügebrille</button>
         </span>
         <canvas id="m-erk" width="400" height="400" role="img" aria-label="Schematisches Schliffbild am gewählten Punkt"></canvas>
         <p class="modellhinweis" id="e-modell"></p>
@@ -219,7 +246,8 @@
 
   <!-- ===== Abkühlen ===== -->
   <section class="taskbox" id="box-abk" role="tabpanel" aria-labelledby="tab-abk" hidden>
-    <p class="einleitung">Wählen Sie einen C-Gehalt und starten Sie das langsame Abkühlen von 1600 °C auf Raumtemperatur. Beobachten Sie das Schliffbild und die Abkühlkurve.</p>
+    <h2 class="nur-druck" id="k-drucktitel"></h2>
+    <p class="einleitung">Wählen Sie einen Werkstoff und starten Sie das langsame Abkühlen von 1600 °C auf Raumtemperatur. Die Nummern markieren dieselben Stellen im Diagramm, in der Abkühlkurve und in der Bildreihe.</p>
     <div class="row" style="margin-top:0"><span class="small">Werkstoff:</span><span class="chips" id="k-bsp"></span></div>
     <div class="row">
       <div class="regler"><label for="k-c">C-Gehalt</label><input type="range" id="k-c" min="0.05" max="6.5" step="0.01" value="0.45"><output id="k-c-o">0,45 %</output></div>
@@ -228,10 +256,15 @@
       <button class="btn" id="k-start">▶ Abkühlen</button>
       <button class="btn-2" id="k-reset">Zurück auf 1600 °C</button>
       <span class="wahl" role="group" aria-label="Tempo" id="k-tempo"><button data-s="1" aria-pressed="true">langsam</button><button data-s="2.5" aria-pressed="false">schnell</button></span>
-      <span class="wahl" role="group" aria-label="Ansicht" id="k-ansicht"><button data-v="mikro" aria-pressed="false">Mikroskop</button><button data-v="phase" aria-pressed="false">Phasenbrille</button><button data-v="gef" aria-pressed="true">Gefügebrille</button></span>
+      <span class="wahl" role="group" aria-label="Ansicht" id="k-ansicht"><button data-v="mikro" aria-pressed="false">Skizze</button><button data-v="phase" aria-pressed="false">Phasenbrille</button><button data-v="gef" aria-pressed="true">Gefügebrille</button></span>
+      <button class="btn-2" id="k-druck">Bildreihe drucken</button>
     </div>
-    <div class="grid2" style="margin-top:12px">
-      <div><div class="dia" id="d-abk"></div></div>
+    <div class="paar">
+      <div><h3>Eisen-Kohlenstoff-Diagramm</h3><div class="dia" id="d-abk"></div></div>
+      <div><h3>Abkühlkurve</h3><div class="dia" id="k-kurve"></div></div>
+    </div>
+    <div class="row"><div class="regler"><label for="k-zeit">Zeit</label><input type="range" id="k-zeit" min="0" max="1000" step="1" value="0"><output id="k-zeit-o">1600 °C</output></div></div>
+    <div class="grid2 abk-unten" style="margin-top:12px">
       <div class="mikro">
         <canvas id="m-abk" width="400" height="400" role="img" aria-label="Schematisches Schliffbild beim Abkühlen"></canvas>
         <div class="lesewert" id="k-lese"></div>
@@ -240,14 +273,14 @@
           <div id="k-lgf"><h3>Gefüge</h3><ul></ul></div>
         </div>
       </div>
+      <div>
+        <h3 class="zw">Bildreihe</h3>
+        <div class="reihe" id="k-reihe"></div>
+        <p class="small" style="margin:4px 0 0">Ein Klick auf ein Bild springt zu diesem Zeitpunkt.</p>
+        <h3 class="zw">Was passiert?</h3>
+        <ol class="ereignisse" id="k-ev"></ol>
+      </div>
     </div>
-    <div class="kurve" style="margin-top:12px">
-      <h3 style="margin:0 0 4px;color:var(--fach)">Abkühlkurve</h3>
-      <canvas id="k-kurve" role="img" aria-label="Abkühlkurve: Temperatur über der Zeit mit Knick- und Haltepunkten"></canvas>
-      <div class="row"><div class="regler"><label for="k-zeit">Zeit</label><input type="range" id="k-zeit" min="0" max="1000" step="1" value="0"><output id="k-zeit-o">1600 °C</output></div></div>
-    </div>
-    <h3 style="margin:12px 0 0;color:var(--fach)">Was passiert?</h3>
-    <ol class="ereignisse" id="k-ev"></ol>
     <p class="grenze"><b>Modellgrenze:</b> Die Zeitachse ist nur qualitativ. Bilder oberhalb von 723 °C sind Modellvorstellungen, denn ein normaler Schliff zeigt das Gefüge bei Raumtemperatur.</p>
     <div class="fragen" id="q-abk"></div>
   </section>
@@ -439,7 +472,7 @@ function zustandHalte(c,Th,p){
 // =====================================================================
 // Diagramm (SVG)
 // =====================================================================
-const W=640,H=430,ML=54,MR=16,MT=14,MB=46,PW=W-ML-MR,PH=H-MT-MB;
+const W=640,H=430,ML=54,MR=16,MT=14,MB=46,PW=W-ML-MR,PH=H-MT-MB,YT=T=>MT+(1-T/1600)*PH;
 const FARBE={L:"var(--f-L)",d:"var(--f-d)",g:"var(--f-g)",a:"var(--f-a)",Z:"var(--f-Z)"};
 function esKurve(vonE){const r=[];for(let c=2.06;c>=0.8-1e-9;c-=0.02)r.push([c,Li.tES(c)]);r.push([0.8,TS]);return vonE?r:r.reverse()}
 function pqKurve(vonP){const r=[];for(let T=TS;T>=0;T-=20)r.push([Li.cPQ(T),T]);r.push([0,0]);return vonP?r:r.reverse()}
@@ -485,7 +518,7 @@ let dCount=0;
 function Diagramm(host,opt){
   opt=opt||{};
   const id="dg"+(++dCount);
-  const st={zoom:opt.zoom||"stahl",labels:opt.labels||"phase",hl:[],punkt:null,vlinie:null,mitLabels:opt.mitLabels!==false};
+  const st={zoom:opt.zoom||"stahl",labels:opt.labels||"phase",hl:[],punkt:null,vlinie:null,mitLabels:opt.mitLabels!==false,proj:[],marken:[]};
   const xmax=()=>st.zoom==="stahl"?2.4:CZ;
   const X=c=>ML+c/xmax()*PW, Y=T=>MT+(1-T/1600)*PH;
   const pts=a=>a.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
@@ -549,7 +582,14 @@ function Diagramm(host,opt){
   }
   function marker(){
     const g=svg.querySelector("#"+id+"m");if(!g)return;let s="";
-    if(st.vlinie!=null&&st.vlinie<=xmax())s+=`<line class="vl" x1="${X(st.vlinie)}" x2="${X(st.vlinie)}" y1="${MT}" y2="${MT+PH}"/>`;
+    if(st.vlinie!=null&&st.vlinie<=xmax()){
+      for(const T of st.proj)s+=`<line class="proj" x1="${X(st.vlinie)}" x2="${ML+PW}" y1="${Y(T)}" y2="${Y(T)}"/>`;
+      s+=`<line class="vl" x1="${X(st.vlinie)}" x2="${X(st.vlinie)}" y1="${MT}" y2="${MT+PH}"/>`;
+      let vy=-1e9,dx=0;
+      for(const m of st.marken){const y=Y(m.T);dx=Math.abs(y-vy)<20?(dx>0?-dx:dx+22):0;vy=y;const x=X(m.c)+dx;
+        if(dx)s+=`<line class="proj" x1="${X(m.c)}" x2="${x}" y1="${y}" y2="${y}"/>`;
+        s+=`<g class="marke"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y+0.5}" text-anchor="middle" dominant-baseline="middle">${m.nr}</text></g>`}
+    }
     if(st.punkt){const{c,T}=st.punkt;if(c<=xmax()+1e-9){const x=X(c),y=Y(T);
       if(st.vlinie==null)s+=`<line class="mkl" x1="${ML}" x2="${x}" y1="${y}" y2="${y}"/><line class="mkl" x1="${x}" x2="${x}" y1="${y}" y2="${MT+PH}"/>`;
       s+=`<circle class="mk" cx="${x}" cy="${y}" r="7"/>`}}
@@ -568,7 +608,8 @@ function Diagramm(host,opt){
   return{
     st,xmax,render,
     zoom(z){st.zoom=z;render()},labels(l){if(st.labels!==l){st.labels=l;render()}},
-    hl(a){st.hl=a||[];render()},punkt(c,T){st.punkt=c==null?null:{c,T};marker()},vlinie(c){st.vlinie=c;marker()}
+    hl(a){st.hl=a||[];render()},punkt(c,T){st.punkt=c==null?null:{c,T};marker()},vlinie(c){st.vlinie=c;marker()},
+    proj(a){st.proj=a||[];marker()},marken(a){st.marken=a||[];marker()}
   };
 }
 // Anteile bei Raumtemperatur (Phasen oben, Gefüge unten)
@@ -629,7 +670,8 @@ const GEO=(function(){
     gi[i]=j1;{const th=Math.atan2(y-gk[j1][1],x-gk[j1][0]);d1[i]=Math.sqrt(b1)/(1+0.14*Math.sin(4*th+gPh[j1])+0.07*Math.sin(7*th+gPh2[j1]))}
     const sx=gk[j2][0]-gk[j1][0],sy=gk[j2][1]-gk[j1][1];bd[i]=(b2-b1)/(2*Math.sqrt(sx*sx+sy*sy));
     let cb=1e9,cj=0;for(let k=0;k<ck.length;k++){const d=(ck[k][0]-x)**2+(ck[k][1]-y)**2;if(d<cb){cb=d;cj=k}}
-    ci[i]=cj;const s=(x*Math.cos(cAng[cj])+y*Math.sin(cAng[cj]))/LAM;lam[i]=s-Math.floor(s);
+    ci[i]=cj;const uu=x*Math.cos(cAng[cj])+y*Math.sin(cAng[cj]),ww=-x*Math.sin(cAng[cj])+y*Math.cos(cAng[cj]);
+    const s=(uu+3.5*Math.sin(ww/13+cAng[cj]*5))/LAM;lam[i]=s-Math.floor(s);
     const s2=(x*Math.cos(cAng[cj]+1)+y*Math.sin(cAng[cj]+1))/3.4;lam2[i]=s2-Math.floor(s2);
     let m=1e9;for(const q of nad){const dx=x-q.x,dy=y-q.y,al=Math.abs(dx*q.ux+dy*q.uy)/q.L,pe=Math.abs(-dx*q.uy+dy*q.ux)/q.w;m=Math.min(m,Math.max(al,pe))}nd[i]=m;
     const r=Math.round(y/hh),off=(r&1)?a/2:0;let sp=0;
@@ -656,7 +698,7 @@ function klass(i,geo){
 }
 function hex(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 const C={L:hex("F0D55A"),d:hex("9FB8C8"),g:hex("E69F00"),a:hex("56B4E9"),Z:hex("4B2E83"),P:hex("CC79A7"),Pd:hex("A9578A"),Ld:hex("8C6A3F"),Ldh:hex("B08A5C"),
-  mA:hex("ECECE4"),mZ:hex("FAFAF3"),mPd:hex("5F5F5A"),mPh:hex("D8D8D0"),mG:hex("D9D3C7"),mD:hex("C9D3DA"),mL:hex("F59E3B")};
+  sW:hex("FFFFFF"),sS:hex("1E1E1E"),sG:hex("E2E2E2"),sD:hex("DDE6EC"),mL:hex("F59E3B")};
 const ZF=0.24; // sichtbarer Anteil der Zementitlamellen (tatsächlich ca. 12 %)
 function farbe(m,i,v){
   const G=GEO;
@@ -666,9 +708,10 @@ function farbe(m,i,v){
   if(v==="gef"){switch(m){
     case 0:return C.L;case 1:return C.d;case 2:return C.g;case 3:return C.a;case 4:return G.lam[i]<ZF?C.Pd:C.P;
     case 5:case 6:case 7:return C.Z;case 8:case 9:return G.spot[i]?C.Ldh:C.Ld}}
+  // Skizze wie im Lehrbuch: Ferrit weiß, Perlit gestreift, Zementit schwarz
   switch(m){
-    case 0:return C.mL;case 1:return C.mD;case 2:return C.mG;case 3:return C.mA;case 4:return G.lam[i]<ZF?C.mPh:C.mPd;
-    case 5:case 6:case 7:return C.mZ;case 8:return G.spot[i]?C.mG:C.mZ;case 9:return G.spot[i]?C.mPd:C.mZ}
+    case 0:return C.mL;case 1:return C.sD;case 2:return C.sG;case 3:return C.sW;case 4:return G.lam[i]<0.3?C.sS:C.sW;
+    case 5:case 6:case 7:return C.sS;case 8:return G.spot[i]?C.sG:C.sS;case 9:return G.spot[i]?(G.lam2[i]<0.35?C.sS:C.sW):C.sS}
 }
 function Schliff(canvas){
   const ctx=canvas.getContext("2d"),img=ctx.createImageData(SZ,SZ),mat=new Int8Array(SZ*SZ).fill(-1);
@@ -710,6 +753,7 @@ function listen(z,ph,gf,aktiv){
     if(p.k==="LdI")zus="<small>aus Austenit + Zementit</small>";
     if(p.k==="LdII")zus="<small>aus Perlit + Zementit</small>";
     if(p.k==="Z3")zus="<small>winzig, im Bild nicht gezeigt</small>";
+    if(p.k==="Z2")zus="<small>= Korngrenzenzementit</small>";
     return`<li>${swatch(p.k,false)}<span>${GFN[p.k]}${zus}</span><span class="pz">${fmtP(p.f)}</span></li>`}).join("");
   ph.classList.toggle("aktiv",aktiv==="phase");gf.classList.toggle("aktiv",aktiv==="gef");
 }
@@ -755,7 +799,7 @@ const E={c:0.45,T:20,ansicht:"phase",zoom:"stahl"};
 const dErk=Diagramm($("d-erk"),{zoom:"stahl",labels:"phase",pick:p=>{E.c=Math.round(p.c*100)/100;E.T=Math.round(p.T);eUpdate(true)}});
 const aErk=Anteile($("a-erk"));
 const sErk=Schliff($("m-erk"));
-const BSP=[[0.15,"C15"],[0.45,"C45"],[0.8,"C80"],[1.2,"C120"],[3.5,"Gusseisen 3,5 %"],[4.3,"4,3 % (eutektisch)"],[5.5,"5,5 %"]];
+const BSP=[[0.15,"C15 – Bolzen"],[0.45,"C45 – Welle"],[0.8,"C80 – Feder"],[1.2,"C120 – Feile"],[3.5,"Gusseisen 3,5 % – Mahlkugel"],[4.3,"4,3 % (eutektisch)"],[5.5,"5,5 %"]];
 $("e-bsp").innerHTML=BSP.map(([c,n])=>`<button data-c="${c}">${n}</button>`).join("");
 $("e-bsp").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{E.c=+b.dataset.c;if(E.c>2.4&&E.zoom==="stahl")eZoom("voll");eUpdate(true)}));
 function eZoom(z){E.zoom=z;$("e-zoom").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===z));
@@ -774,7 +818,7 @@ function eUpdate(cNeu){
   $("e-nph").textContent=z.ph.length;$("e-ngf").textContent=z.gef.filter(g=>g.k!=="Z3").length;
   listen(z,$("e-lph"),$("e-lgf"),E.ansicht);
   $("e-status").innerHTML=`<b>${fmtC(E.c)} C bei ${fmtT(E.T)}:</b> `+feldText(z)+linienHinweis(E.c,E.T);
-  const hinweis={phase:"Phasenbrille: Farbe = Phase. Perlit zerfällt in Ferrit- und Zementitstreifen.",gef:"Gefügebrille: Farbe = Gefügebestandteil. Perlit und Ledeburit sind je ein Bestandteil.",mikro:"So etwa sieht ein geätzter Schliff aus: Ferrit und Zementit hell, Perlit dunkel."}[E.ansicht];
+  const hinweis={phase:"Phasenbrille: Farbe = Phase. Perlit zerfällt in Ferrit- und Zementitstreifen.",gef:"Gefügebrille: Farbe = Gefügebestandteil. Perlit und Ledeburit sind je ein Bestandteil.",mikro:"Skizze wie im Lehrbuch: Ferrit weiß, Perlit gestreift, Zementit schwarz. Im echten geätzten Schliff erscheint Zementit hell."}[E.ansicht];
   $("e-modell").textContent=hinweis+(E.T>TS+3&&z.feld!=="L"?" Oberhalb 723 °C: Modellvorstellung.":"");
 }
 function geheZu(c,T,v){zeige("erk");if(c>2.4&&E.zoom==="stahl")eZoom("voll");E.c=c;E.T=T;if(v)eAnsicht(v);eUpdate(true);$("d-erk").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -782,10 +826,10 @@ function geheZu(c,T,v){zeige("erk");if(c>2.4&&E.zoom==="stahl")eZoom("voll");E.c
 // =====================================================================
 // Abkühlen
 // =====================================================================
-const K={c:0.45,t:0,lauf:false,tempo:1,ansicht:"gef",sim:null,evGezeigt:-1};
+const K={c:0.45,t:0,lauf:false,tempo:1,ansicht:"gef",sim:null,evGezeigt:-1,stufen:[],reihe:[]};
 const dAbk=Diagramm($("d-abk"),{zoom:"stahl",labels:"gef",pick:p=>{kSetC(Math.max(0.05,Math.round(p.c*100)/100))}});
 const sAbk=Schliff($("m-abk"));
-const KBSP=[[0.15,"C15"],[0.45,"C45"],[0.8,"C80"],[1.2,"C120"],[3.5,"Gusseisen 3,5 %"],[4.3,"4,3 %"],[5.5,"5,5 %"]];
+const KBSP=BSP;
 $("k-bsp").innerHTML=KBSP.map(([c,n])=>`<button data-c="${c}">${n}</button>`).join("");
 $("k-bsp").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>kSetC(+b.dataset.c)));
 function evText(von,nach,c){
@@ -842,51 +886,102 @@ function kZustand(t){
   if(a.halte!=null&&b.halte!=null){const p=clamp(lin(t,a.t,a.p,b.t,b.p),0,1);return{T:a.T,z:zustandHalte(K.c,a.halte,p),p}}
   const T=lin(t,a.t,a.T,b.t,b.T);return{T,z:zustand(K.c,T)};
 }
-function kSetC(c){K.c=clamp(c,0.05,6.5);K.lauf=false;K.t=0;K.sim=simuliere(K.c);K.evGezeigt=-1;
+// Stellen für die Bildreihe: Mitte jedes Feldes, am Ende Raumtemperatur; Haltepunkte ergänzen
+const GFK={L:"Schmelze",d:"δ-Ferrit",g:"Austenit",aV:"Ferrit",P:"Perlit",Z1:"Primärzementit",Z2:"Sek.-Zementit",Z:"Zementit",LdI:"Ledeburit I",LdII:"Ledeburit II"};
+function stufen(S){
+  const c=S.c,P=S.pts,seg=[];let cur=null;
+  for(const p of P){const f=p.halte!=null?"H"+p.halte:feld(c,p.T);
+    if(!cur||cur.f!==f){cur={f,t0:p.t,T0:p.T,t1:p.t,T1:p.T,h:p.halte};seg.push(cur)}else{cur.t1=p.t;cur.T1=p.T}}
+  const tBei=(T,a,b)=>{for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i];if(p.t>=a-1e-9&&q.t<=b+1e-9&&p.T>=T&&q.T<=T&&p.T!==q.T)return lin(T,p.T,p.t,q.T,q.t)}return(a+b)/2};
+  const liste=[];
+  seg.forEach((g,i)=>{
+    if(g.f[0]==="H"||["Ld","d","dg"].includes(g.f))return;
+    const letzt=i===seg.length-1;
+    if(!letzt&&g.t1-g.t0<S.tmax*0.01)return;
+    const T=letzt?20:Math.round((g.T0+g.T1)/2),t=letzt?S.tmax:tBei(T,g.t0,g.t1);
+    liste.push({t,T,z:zustand(c,T)});
+  });
+  for(const Th of(c>2.06?[TE,TS]:[TS])){if(liste.length>=5)break;const g=seg.find(x=>x.h===Th);if(g)liste.push({t:(g.t0+g.t1)/2,T:Th,z:zustandHalte(c,Th,0.5),halte:Th})}
+  liste.sort((a,b)=>a.t-b.t);
+  return liste.map((st,i)=>{
+    let text,zus="";
+    if(st.halte===TS)text="Haltepunkt: Austenit → Perlit";
+    else if(st.halte===TE)text="Haltepunkt: Schmelze → Ledeburit";
+    else text=st.z.gef.filter(g=>g.k!=="Z3").map(g=>GFK[g.k]).join(" + ");
+    const gam=st.z.ph.find(q=>q.k==="g");
+    if(!st.halte&&gam&&st.z.ph.length>1&&gam.c!=null)zus=`Austenit: ${fmtC(gam.c)} C`;
+    return{...st,nr:i+1,zeichen:"①②③④⑤⑥"[i],text,zus};
+  });
+}
+// Abkühlkurve als SVG mit derselben Temperaturachse wie das Diagramm
+const KW=420,KL=10,KR=14;
+const kurve=(function(host){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox",`0 0 ${KW} ${H}`);svg.setAttribute("role","img");svg.setAttribute("aria-label","Abkühlkurve: Temperatur über der Zeit mit Knick- und Haltepunkten");
+  host.appendChild(svg);let kv=null,mk=null,KX=t=>t;
+  const pstr=(arr)=>arr.map(p=>KX(p.t).toFixed(1)+","+YT(p.T).toFixed(1)).join(" ");
+  function basis(){
+    const S=K.sim;KX=t=>KL+t/S.tmax*(KW-KL-KR);
+    let s="";
+    for(let T=0;T<=1600;T+=200)s+=`<line class="grid" x1="${KL}" x2="${KW-KR}" y1="${YT(T)}" y2="${YT(T)}"/>`;
+    for(const e of S.ev)if(e.T>20&&e.kurz)s+=`<line class="proj" x1="${KL}" x2="${KX(e.t)}" y1="${YT(e.T)}" y2="${YT(e.T)}"/>`;
+    s+=`<polyline class="kvg" points="${pstr(S.pts.filter((p,i)=>i%3===0||i===S.pts.length-1))}"/><polyline class="kv" points=""/>`;
+    for(const st of K.stufen)s+=`<g class="marke"><circle cx="${KX(st.t)}" cy="${YT(st.T)}" r="9"/><text x="${KX(st.t)}" y="${YT(st.T)+0.5}" text-anchor="middle" dominant-baseline="middle">${st.nr}</text></g>`;
+    let lx=-1e9,ly=-1e9;
+    for(const e of S.ev){if(e.T<=20)continue;const x=KX(e.t),y=YT(e.T);s+=`<circle class="ev" cx="${x}" cy="${y}" r="3.5"/>`;
+      if(!e.kurz)continue;
+      if(e.kurz.startsWith("Haltepunkt"))s+=`<text class="temp halo" x="${x+6}" y="${y+24}">${e.kurz}</text>`;
+      else if(Math.abs(x-lx)>80||Math.abs(y-ly)>14){s+=`<text class="temp halo" x="${x+12}" y="${y-6}">${e.kurz}</text>`;lx=x;ly=y}}
+    s+=`<polyline class="ax" points="${KL},${MT} ${KL},${MT+PH} ${KW-KR},${MT+PH}"/>`;
+    s+=`<text class="axt" x="${(KL+KW-KR)/2}" y="${H-6}" text-anchor="middle">Zeit →</text>`;
+    s+=`<circle class="mk" r="7" cx="${KL}" cy="${YT(1600)}"/>`;
+    svg.innerHTML=s;kv=svg.querySelector(".kv");mk=svg.querySelector(".mk");
+  }
+  function stand(t,T){
+    const S=K.sim,a=[];for(let i=0;i<S.pts.length;i++){const p=S.pts[i];if(p.t>t)break;if(i%3===0||S.pts[i+1]&&S.pts[i+1].t>t)a.push(p)}
+    a.push({t,T});kv.setAttribute("points",pstr(a));mk.setAttribute("cx",KX(t));mk.setAttribute("cy",YT(T));
+  }
+  return{basis,stand};
+})($("k-kurve"));
+function reiheBauen(){
+  const host=$("k-reihe");host.innerHTML="";K.reihe=[];
+  for(const st of K.stufen){
+    const f=document.createElement("figure");
+    f.innerHTML=`<canvas width="400" height="400" role="img" aria-label="Schliffbild ${st.nr} bei ${fmtT(st.T)}"></canvas><figcaption><b>${st.zeichen} ${fmtT(st.T)}</b><br>${st.text}${st.zus?`<small>${st.zus}</small>`:""}</figcaption>`;
+    f.addEventListener("click",()=>{K.lauf=false;kKnopf();K.t=st.t;kZeichne()});
+    host.appendChild(f);K.reihe.push({f,s:Schliff(f.querySelector("canvas"))});
+  }
+  reiheMalen();
+}
+function reiheMalen(){K.stufen.forEach((st,i)=>K.reihe[i].s.render(st.z,K.ansicht))}
+function kSetC(c){
+  K.c=clamp(c,0.05,6.5);K.lauf=false;kKnopf();K.t=0;K.sim=simuliere(K.c);K.stufen=stufen(K.sim);K.evGezeigt=-1;
   $("k-c").value=K.c;$("k-c-o").textContent=fmtC(K.c);
   $("k-bsp").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Math.abs(+b.dataset.c-K.c)<1e-6));
   const z=K.c>2.4?"voll":"stahl";if(dAbk.st.zoom!==z)dAbk.zoom(z);
-  dAbk.vlinie(K.c);kZeichne();}
+  dAbk.vlinie(K.c);dAbk.proj(K.sim.ev.filter(e=>e.T>20&&e.kurz).map(e=>e.T));dAbk.marken(K.stufen.map(st=>({c:K.c,T:st.T,nr:st.nr})));
+  const name=(BSP.find(b=>Math.abs(b[0]-K.c)<1e-6)||[0,""])[1];
+  $("k-drucktitel").textContent=`Abkühlen: ${fmtC(K.c)} C${name?" ("+name+")":""}`;
+  kurve.basis();reiheBauen();kZeichne();
+}
 $("k-c").addEventListener("input",e=>kSetC(+e.target.value));
 $("k-start").addEventListener("click",()=>{if(K.t>=K.sim.tmax)K.t=0;K.lauf=!K.lauf;kKnopf()});
 $("k-reset").addEventListener("click",()=>{K.lauf=false;K.t=0;kKnopf();kZeichne()});
-function kKnopf(){$("k-start").textContent=K.lauf?"❚❚ Pause":"▶ Abkühlen"}
+function kKnopf(){$("k-start").textContent=K.lauf?"❚❚ Pause":(K.t>=(K.sim?K.sim.tmax:1)?"▶ Noch einmal":"▶ Abkühlen")}
 $("k-tempo").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{K.tempo=+b.dataset.s;$("k-tempo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
-$("k-ansicht").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{K.ansicht=b.dataset.v;$("k-ansicht").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));dAbk.labels(K.ansicht==="phase"?"phase":"gef");kZeichne()}));
+$("k-ansicht").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{K.ansicht=b.dataset.v;$("k-ansicht").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));dAbk.labels(K.ansicht==="phase"?"phase":"gef");reiheMalen();kZeichne()}));
 $("k-zeit").addEventListener("input",e=>{K.lauf=false;kKnopf();K.t=+e.target.value/1000*K.sim.tmax;kZeichne()});
+$("k-druck").addEventListener("click",()=>{K.lauf=false;K.t=K.sim.tmax;kKnopf();kZeichne();document.body.classList.add("druck-abk");setTimeout(()=>window.print(),50)});
+window.addEventListener("afterprint",()=>document.body.classList.remove("druck-abk"));
 function kZeichne(){
   const{T,z,p}=kZustand(K.t);
   dAbk.punkt(K.c,T);sAbk.render(z,K.ansicht);listen(z,$("k-lph"),$("k-lgf"),K.ansicht);
   $("k-lese").innerHTML=`<b>${fmtC(K.c)} C</b> · <b>${fmtT(T)}</b>`+(p!=null?` · Haltepunkt: Umwandlung ${Math.round(p*100)} %`:"");
   $("k-zeit").value=Math.round(K.t/K.sim.tmax*1000);$("k-zeit-o").textContent=fmtT(T);
-  // Ereignisliste
   const ev=K.sim.ev,n=ev.filter(e=>e.t<=K.t+1e-6).length;
   if(n!==K.evGezeigt){K.evGezeigt=n;$("k-ev").innerHTML=ev.slice(0,n).map((e,i)=>`<li class="${i===n-1?"neu":""}"><span class="t">${fmtT(e.T)}</span> ${e.text}</li>`).join("")||`<li>Noch flüssig bei 1600 °C. Starten Sie das Abkühlen.</li>`}
-  kKurve();
-}
-function kKurve(){
-  const cv=$("k-kurve"),dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=cv.clientHeight||240;
-  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
-  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-  const cs=getComputedStyle(document.body),ink=cs.getPropertyValue("--ink").trim(),mut=cs.getPropertyValue("--muted").trim(),lin_=cs.getPropertyValue("--line").trim(),fach=cs.getPropertyValue("--fach").trim();
-  const l=52,r=12,o=10,u=28,pw=w-l-r,ph=h-o-u,S=K.sim,X=t=>l+t/S.tmax*pw,Y=T=>o+(1-T/1600)*ph;
-  g.font="12px Barlow, system-ui, sans-serif";g.textBaseline="middle";
-  for(const T of[0,200,400,1000,1400,1600]){g.strokeStyle=lin_;g.lineWidth=1;g.beginPath();g.moveTo(l,Y(T));g.lineTo(l+pw,Y(T));g.stroke();g.fillStyle=mut;g.textAlign="right";g.fillText(T,l-6,Y(T))}
-  g.setLineDash([5,4]);for(const T of[TS,TE]){g.strokeStyle=mut;g.beginPath();g.moveTo(l,Y(T));g.lineTo(l+pw,Y(T));g.stroke();g.fillStyle=mut;g.textAlign="right";g.fillText(T,l-6,Y(T))}g.setLineDash([]);
-  g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(l,o);g.lineTo(l,o+ph);g.lineTo(l+pw,o+ph);g.stroke();
-  g.fillStyle=ink;g.textAlign="center";g.fillText("Zeit →",l+pw/2,h-9);
-  g.save();g.translate(12,o+ph/2);g.rotate(-Math.PI/2);g.fillText("Temperatur in °C",0,0);g.restore();
-  const zug=(bis,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let first=true;for(const p of S.pts){if(p.t>bis)break;const x=X(p.t),y=Y(p.T);first?g.moveTo(x,y):g.lineTo(x,y);first=false}
-    if(bis<S.tmax){const{T}=kZustand(bis);g.lineTo(X(bis),Y(T))}g.stroke()};
-  g.globalAlpha=.35;zug(S.tmax,mut,2);g.globalAlpha=1;zug(K.t,fach,3);
-  // Knick- und Haltepunkte
-  g.textAlign="left";
-  let lx=-1e9,ly=-1e9;
-  for(const e of S.ev){if(e.t>K.t+1e-6||e.T<=20)continue;const x=X(e.t),y=Y(e.T);g.fillStyle=fach;g.beginPath();g.arc(x,y,4,0,7);g.fill();
-    if(!e.kurz)continue;g.fillStyle=ink;
-    if(e.kurz.startsWith("Haltepunkt")){g.fillText(e.kurz,x+7,y+13);continue}
-    if(Math.abs(x-lx)>90||Math.abs(y-ly)>16){g.fillText(e.kurz,x+7,y-10);lx=x;ly=y}}
-  const{T}=kZustand(K.t);g.fillStyle=fach;g.beginPath();g.arc(X(K.t),Y(T),6,0,7);g.fill();
+  kurve.stand(K.t,T);
+  let a=-1;K.stufen.forEach((st,i)=>{if(st.t<=K.t+1e-6)a=i});K.reihe.forEach((r,i)=>r.f.classList.toggle("aktiv",i===a));
 }
 
 // =====================================================================
@@ -946,11 +1041,11 @@ const BEGRIFFE=[
   zeig:["punkt:C","linie:ECF"],mikro:[4.3,20,"phase"]},
  {g:"Gefügebestandteile",t:"voreutektoid",a:"voreutektoider Ferrit bzw. Zementit",
   e:"Was sich schon vor 723 °C aus dem Austenit bildet, also bevor Perlit entsteht: im untereutektoiden Stahl Ferrit, im übereutektoiden Stahl Zementit. Er wächst an den Korngrenzen.",
-  f:"Gefügebestandteil, der sich zwischen A3 bzw. Acm und A1 aus dem Austenit ausscheidet: voreutektoider Ferrit (ab Linie GS) oder voreutektoider Zementit = Sekundärzementit (ab Linie ES). Keime bilden sich bevorzugt an den Austenit-Korngrenzen.",
+  f:"Gefügebestandteil, der sich zwischen A3 bzw. Acm und A1 aus dem Austenit ausscheidet: voreutektoider Ferrit (ab Linie GS) oder voreutektoider Zementit = Sekundärzementit bzw. Korngrenzenzementit (ab Linie ES). Keime bilden sich bevorzugt an den Austenit-Korngrenzen.",
   zeig:["feld:ag","linie:ES"],mikro:[0.3,760,"gef"]},
- {g:"Gefügebestandteile",t:"Primär-, Sekundär-, Tertiärzementit",
+ {g:"Gefügebestandteile",t:"Primär-, Sekundär-, Tertiärzementit",a:"Sekundärzementit = Korngrenzenzementit",
   e:"Alles derselbe Zementit, also dieselbe Phase, nur aus verschiedenen Quellen: primär aus der Schmelze, sekundär aus dem Austenit, tertiär aus dem Ferrit.",
-  f:"Primärzementit: aus der Schmelze (Linie CD, übereutektisches Gusseisen), grobe Nadeln oder Platten. Sekundärzementit: aus dem Austenit (Linie ES), Netz an den Korngrenzen, höchstens 21,5 % (bei 2,06 % C); macht übereutektoiden Stahl spröde. Tertiärzementit: aus dem Ferrit (Linie PQ), sehr wenig, meist vernachlässigt.",
+  f:"Primärzementit: aus der Schmelze (Linie CD, übereutektisches Gusseisen), grobe Nadeln oder Platten. Sekundärzementit (auch Korngrenzenzementit): aus dem Austenit (Linie ES), Netz an den Korngrenzen, höchstens 21,5 % (bei 2,06 % C); macht übereutektoiden Stahl spröde. Tertiärzementit: aus dem Ferrit (Linie PQ), sehr wenig, meist vernachlässigt.",
   merke:"Eine Phase, drei Gefügebestandteile: Hier sieht man den Unterschied besonders deutlich.",
   zeig:["linie:CD","linie:ES","linie:PQ"],mikro:[1.2,20,"gef"]},
  {g:"Linien",t:"Liquiduslinie",a:"Linie ACD",
@@ -1181,11 +1276,10 @@ function zeige(k){aktiv=k;for(const t of TABS){$("tab-"+t).setAttribute("aria-se
   if(k==="abk")kZeichne();if(k!=="abk"){K.lauf=false;kKnopf()}}
 for(const t of TABS)$("tab-"+t).addEventListener("click",()=>zeige(t));
 let last=performance.now();
-function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
-  if(K.lauf&&aktiv==="abk"){K.t+=dt*K.tempo*K.sim.tmax/28;if(K.t>=K.sim.tmax){K.t=K.sim.tmax;K.lauf=false;kKnopf()}kZeichne()}
+function frame(now){const dt=clamp((now-last)/1000,0,0.1);last=now;
+  if(K.lauf&&aktiv==="abk"){K.t+=dt*K.tempo*K.sim.tmax/28;if(K.t>=K.sim.tmax){K.t=K.sim.tmax;K.lauf=false}kKnopf();kZeichne()}
   requestAnimationFrame(frame)}
-window.addEventListener("resize",()=>{if(aktiv==="abk")kKurve()});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(aktiv==="abk")kKurve()});
+requestAnimationFrame(frame);
 
 eUpdate(true);kSetC(0.45);u2Neu();u3Neu();u4Neu();
 </script>
