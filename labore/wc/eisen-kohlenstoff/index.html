@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eisen-Kohlenstoff-Diagramm – Labor</title>
+<meta name="description" content="Interaktives Labor zum Eisen-Kohlenstoff-Diagramm: Phasen und Gefüge unterscheiden, Stahl und Gusseisen abkühlen, Begriffe verständlich und fachlich, Übungen">
+<link rel="stylesheet" href="../../assets/basis.css">
+<link rel="stylesheet" href="../../assets/fragen.css">
+<script src="../../assets/fragen.js"></script>
+<style>
+  /* Grundfarben und Schrift kommen aus ../../assets/basis.css.
+     Farben der Phasen und Gefügebestandteile: ohne Rot und Grün
+     (die bleiben der Rückmeldung richtig/falsch vorbehalten).
+     Regel: Gefügebestandteile aus EINER Phase tragen die Farbe dieser Phase,
+     nur Perlit und Ledeburit (zwei Phasen) haben eine eigene Farbe. */
+  :root{--f-L:#F0D55A;--f-d:#9FB8C8;--f-g:#E69F00;--f-a:#56B4E9;--f-Z:#4B2E83;--f-P:#CC79A7;--f-Ld:#8C6A3F}
+
+  [hidden]{display:none!important}
+  .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0;border-bottom:3px solid var(--fach)}
+  .tabs button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:var(--card);color:var(--ink);padding:8px 16px}
+  .tabs button[aria-selected="true"]{background:var(--fach);border-color:var(--fach);color:var(--fach-ink)}
+  .taskbox{border:1px solid var(--line);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:var(--card);padding:16px;margin-bottom:16px}
+  button{touch-action:manipulation}
+  button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--fach);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .wahl{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .wahl button{font:inherit;border:none;background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer}
+  .wahl button+button{border-left:1px solid var(--line)}
+  .wahl button[aria-pressed="true"]{background:var(--fach);color:var(--fach-ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips button{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 11px;cursor:pointer}
+  .chips button:hover{background:var(--soft)}
+  .chips button[aria-pressed="true"]{border-color:var(--fach);box-shadow:inset 0 0 0 1px var(--fach);font-weight:600}
+  .regler{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:240px}
+  .regler label{min-width:7.2em;font-weight:600}
+  .regler input{flex:1;accent-color:var(--fach)}
+  .regler output{font-weight:700;min-width:5.2em;text-align:right;font-family:var(--font-head);font-size:1.15rem}
+  .einleitung{margin:0 0 12px}
+  .grenze{font-size:.88rem;color:var(--muted);margin:14px 0 0}
+
+  .grid2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+
+  /* Diagramm */
+  .dia svg{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+  .dia.pick svg{cursor:crosshair;touch-action:none}
+  .dia text{font-family:var(--font);fill:var(--ink)}
+  .dia .ax{stroke:var(--ink);stroke-width:1.2;fill:none}
+  .dia .grid{stroke:var(--line);stroke-width:1}
+  .dia .tick{font-size:12px;fill:var(--muted)}
+  .dia .tick.bes{fill:var(--ink);font-weight:700}
+  .dia .axt{font-size:13px;font-weight:600}
+  .dia .ln{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linejoin:round}
+  .dia .ln.neben{stroke:var(--muted);stroke-width:1.2}
+  .dia .ln.gestr{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+  .dia .lab{font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+  .dia .lab.klein{font-size:11.5px}
+  .dia .lab.grau{fill:var(--muted);font-weight:400}
+  .dia .pkt{font-size:12.5px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+  .dia .temp{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+  .dia .band{font-size:11.5px;fill:var(--muted);font-weight:600;letter-spacing:.04em}
+  .dia .leader{stroke:var(--muted);stroke-width:1}
+  .dia .hl{stroke:var(--fach);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.85;animation:puls 1.4s ease-in-out infinite}
+  .dia .hlf{fill:var(--fach);fill-opacity:.28;stroke:var(--fach);stroke-width:3;animation:puls 1.4s ease-in-out infinite}
+  .dia .hlp{fill:none;stroke:var(--fach);stroke-width:4;animation:puls 1.4s ease-in-out infinite}
+  @keyframes puls{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.dia .hl,.dia .hlf,.dia .hlp{animation:none}}
+  .dia .mk{fill:var(--fach);stroke:var(--card);stroke-width:2.5}
+  .dia .mkl{stroke:var(--fach);stroke-width:1.3;stroke-dasharray:4 3}
+  .dia .vl{stroke:var(--fach);stroke-width:2;stroke-dasharray:7 4}
+
+  /* Schliffbild */
+  .mikro{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .mikro canvas{width:100%;max-width:340px;aspect-ratio:1;border-radius:50%;border:6px solid #2a2f38;box-shadow:0 0 0 1px var(--line);background:#2a2f38}
+  .zaehler{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .zaehler div{border:1px solid var(--line);border-radius:10px;padding:4px 14px;text-align:center;background:var(--soft)}
+  .zaehler b{display:block;font-family:var(--font-head);font-size:1.9rem;line-height:1.05;color:var(--fach)}
+  .zaehler span{font-size:.88rem;color:var(--muted)}
+  .listen{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:6px}
+  .listen h3{margin:0 0 4px;font-size:1.05rem;color:var(--fach)}
+  .listen ul{list-style:none;margin:0;padding:0;font-size:.94rem}
+  .listen li{display:flex;gap:6px;align-items:baseline;padding:2px 0}
+  .listen li .pz{margin-left:auto;font-weight:700;white-space:nowrap}
+  .listen li small{display:block;color:var(--muted);font-size:.8rem}
+  .listen .aktiv{outline:2px solid var(--fach);outline-offset:3px;border-radius:6px}
+  .sw{display:inline-block;width:13px;height:13px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25);transform:translateY(1px)}
+  .sw.str{background-image:repeating-linear-gradient(45deg,var(--a) 0 3px,var(--b) 3px 5px)}
+  .status{border-left:4px solid var(--fach);border-radius:6px;padding:6px 10px;margin-top:10px;font-size:.96rem;background:var(--soft);width:100%}
+  .status .warn{display:block;margin-top:4px;color:var(--hint-ink);background:var(--hint-bg);border-left:4px solid var(--hint);padding:4px 8px;border-radius:4px}
+  .modellhinweis{font-size:.82rem;color:var(--muted);text-align:center;margin:0}
+  .lesewert{font-size:.95rem;margin-top:6px;color:var(--muted)}
+  .lesewert b{color:var(--ink)}
+
+  /* Anteile bei Raumtemperatur */
+  .anteile{margin-top:12px}
+  .anteile h3{margin:0 0 2px;font-size:1.05rem;color:var(--fach)}
+
+  /* Abkühlen */
+  .kurve canvas{width:100%;height:240px;display:block;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  .ereignisse{margin:8px 0 0;padding-left:1.3em;font-size:.95rem}
+  .ereignisse li{margin:2px 0}
+  .ereignisse li.neu{font-weight:600}
+  .ereignisse .t{display:inline-block;min-width:4.6em;font-weight:700;color:var(--fach)}
+
+  /* Begriffe */
+  .begriffe{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+  .begriffe .links{position:sticky;top:8px}
+  @media (max-width:900px){.begriffe{grid-template-columns:1fr}.begriffe .links{position:sticky;top:0;z-index:2;background:var(--card);padding-bottom:4px;border-bottom:1px solid var(--line)}}
+  .gruppe h3{margin:16px 0 6px;font-size:1.2rem;color:var(--fach)}
+  .karte{border:1px solid var(--line);border-left:5px solid var(--fach);border-radius:8px;padding:8px 12px;margin-bottom:8px;background:var(--card)}
+  .karte h4{margin:0;font-size:1.08rem;font-family:var(--font-head)}
+  .karte .aka{font-size:.85rem;color:var(--muted);font-weight:400;margin-left:6px;font-family:var(--font)}
+  .karte p{margin:4px 0}
+  .karte .merke{background:var(--soft);border-radius:6px;padding:4px 8px;font-weight:600}
+  .karte .knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .karte .knoepfe button{font-size:.88rem;padding:3px 10px}
+  .karte.an{box-shadow:0 0 0 2px var(--fach)}
+
+  /* Üben */
+  .uebung{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+  .uebung h3{margin:0 0 6px;font-size:1.2rem;color:var(--fach)}
+  table.pg{border-collapse:collapse;width:100%;font-size:.95rem}
+  table.pg th,table.pg td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center}
+  table.pg th:first-child,table.pg td:first-child{text-align:left;font-weight:600}
+  table.pg input{accent-color:var(--fach);width:18px;height:18px}
+  .ankreuz{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px}
+  .ankreuz label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .ankreuz input{accent-color:var(--fach);width:17px;height:17px}
+  .fb{margin-top:8px}
+  .fb:empty{display:none}
+  .stand{font-weight:600;color:var(--muted);font-size:.92rem}
+
+  .info{border:1px solid var(--line);border-left:6px solid var(--fach);border-radius:var(--radius);background:var(--card);margin-bottom:16px}
+  .info summary{cursor:pointer;padding:12px 16px;font-weight:700;font-size:1.1rem;list-style:none;display:flex;align-items:center;gap:10px}
+  .info summary::-webkit-details-marker{display:none}
+  .info summary::before{content:"▸";color:var(--fach);font-size:1.2rem;transition:transform .15s}
+  .info[open] summary::before{transform:rotate(90deg)}
+  .info-body{padding:0 16px 14px}
+  .info-body p{margin:0 0 8px}
+  .info-tip{margin:6px 0 0;padding:8px 10px;background:var(--soft);border-radius:6px}
+  .drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 10px}
+  .drei div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .drei b{color:var(--fach);font-family:var(--font-head);font-size:1.1rem}
+  @media (max-width:700px){.drei{grid-template-columns:1fr}}
+  @media (max-width:480px){.wrap{padding:12px 12px 40px}.taskbox{padding:10px}.tabs button{padding:6px 10px;font-size:.92rem}.regler{min-width:100%;gap:6px}.regler label{min-width:5.6em}.listen{grid-template-columns:1fr}}
+  @media print{.tabs,.row,.chips{display:none!important}.taskbox[hidden]{display:block!important}}
+</style>
+</head>
+<body data-fach="wc">
+<div class="wrap">
+  <header class="kopf">
+    <div class="pfad"><a href="../../">Labore</a> › <a href="../">Werkstoffkunde &amp; Chemie</a></div>
+    <h1>Eisen-Kohlenstoff-Diagramm</h1>
+    <p>Phasen und Gefüge · Abkühlen · Begriffe · Üben</p>
+  </header>
+
+  <details class="info" open>
+    <summary>Phase oder Gefüge? Das Wichtigste vorab</summary>
+    <div class="info-body">
+      <div class="drei">
+        <div><b>Phase</b><br>Bereich mit überall gleichem Aufbau: ein Kristallgitter (oder flüssig), ein Kohlenstoffgehalt. Im Diagramm gibt es nur fünf: Schmelze, δ-Ferrit, Austenit, Ferrit, Zementit.</div>
+        <div><b>Gefüge</b><br>Das, was man im Mikroskop sieht: welche Körner es gibt, wie groß sie sind, welche Form sie haben und wie sie angeordnet sind.</div>
+        <div><b>Gefügebestandteil</b><br>Ein Baustein des Gefüges, den man im Schliffbild als eigenes Teil erkennt. Er besteht aus <i>einer</i> Phase (z. B. ein Ferritkorn) oder aus <i>zwei</i> Phasen (Perlit, Ledeburit).</div>
+      </div>
+      <p><b>Vergleich aus der Werkstatt:</b> In einem Holzlager liegen Massivholzbretter und Sperrholzplatten. Die Stoffe sind Holz und Leim, das entspricht den Phasen. In die Hand nimmt man aber Bretter und Platten, das entspricht den Gefügebestandteilen. Ein Massivholzbrett besteht aus einem Stoff, eine Sperrholzplatte aus zwei Stoffen in Schichten. Genauso ist ein Ferritkorn Phase und Gefügebestandteil zugleich. Perlit ist die Sperrholzplatte des Stahls: dünne Schichten aus Ferrit und Zementit.</p>
+      <p class="info-tip"><b>Merke:</b> Ferrit, Austenit und Zementit sind Phasen und können zugleich Gefügebestandteile sein. Perlit und Ledeburit sind <i>nur</i> Gefügebestandteile: Sie bestehen jeweils aus zwei Phasen. Die Felder im Diagramm sind Phasenfelder.</p>
+      <p class="info-tip"><b>So arbeiten Sie mit dem Labor:</b> Unter <i>Erkunden</i> klicken Sie einen Punkt ins Diagramm und betrachten dasselbe Schliffbild durch die Phasenbrille und durch die Gefügebrille. Unter <i>Abkühlen</i> sehen Sie, wie das Gefüge entsteht. <i>Begriffe</i> erklärt jeden Fachbegriff verständlich oder fachlich und zeigt ihn im Diagramm.</p>
+    </div>
+  </details>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-erk" aria-selected="true" aria-controls="box-erk">Erkunden</button>
+    <button role="tab" id="tab-abk" aria-selected="false" aria-controls="box-abk">Abkühlen</button>
+    <button role="tab" id="tab-beg" aria-selected="false" aria-controls="box-beg">Begriffe</button>
+    <button role="tab" id="tab-ueb" aria-selected="false" aria-controls="box-ueb">Üben</button>
+  </div>
+
+  <!-- ===== Erkunden ===== -->
+  <section class="taskbox" id="box-erk" role="tabpanel" aria-labelledby="tab-erk">
+    <p class="einleitung">Klicken oder ziehen Sie im Diagramm. Rechts sehen Sie das Schliffbild an diesem Punkt (bei sehr langsamer Abkühlung) und darunter, welche Phasen und welche Gefügebestandteile vorliegen.</p>
+    <div class="grid2">
+      <div>
+        <div class="row" style="margin-top:0">
+          <span class="wahl" role="group" aria-label="Ausschnitt" id="e-zoom">
+            <button data-z="stahl" aria-pressed="true">Stahlecke</button><button data-z="voll" aria-pressed="false">ganzes Diagramm</button>
+          </span>
+        </div>
+        <div class="dia pick" id="d-erk"></div>
+        <div class="row">
+          <div class="regler"><label for="e-c">C-Gehalt</label><input type="range" id="e-c" min="0" max="2.4" step="0.01" value="0.45"><output id="e-c-o">0,45 %</output></div>
+          <div class="regler"><label for="e-t">Temperatur</label><input type="range" id="e-t" min="0" max="1600" step="1" value="20"><output id="e-t-o">20 °C</output></div>
+        </div>
+        <div class="row"><span class="small">Beispiele:</span><span class="chips" id="e-bsp"></span></div>
+        <div class="anteile">
+          <h3>Anteile bei Raumtemperatur</h3>
+          <div class="dia" id="a-erk"></div>
+          <p class="small" style="margin:2px 0 0">Oben die Phasen, unten die Gefügebestandteile, jeweils über dem C-Gehalt. Die senkrechte Linie zeigt den eingestellten C-Gehalt.</p>
+        </div>
+      </div>
+      <div class="mikro">
+        <span class="wahl" role="group" aria-label="Ansicht" id="e-ansicht">
+          <button data-v="mikro" aria-pressed="false">Mikroskop</button><button data-v="phase" aria-pressed="true">Phasenbrille</button><button data-v="gef" aria-pressed="false">Gefügebrille</button>
+        </span>
+        <canvas id="m-erk" width="400" height="400" role="img" aria-label="Schematisches Schliffbild am gewählten Punkt"></canvas>
+        <p class="modellhinweis" id="e-modell"></p>
+        <div class="zaehler"><div><b id="e-nph">2</b><span>Phasen</span></div><div><b id="e-ngf">2</b><span>Gefügebestandteile</span></div></div>
+        <div class="listen">
+          <div id="e-lph"><h3>Phasen</h3><ul></ul></div>
+          <div id="e-lgf"><h3>Gefüge</h3><ul></ul></div>
+        </div>
+        <div class="status" id="e-status" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="grenze"><b>Modellgrenzen:</b> Das Diagramm gilt nur bei sehr langsamer Abkühlung. Beim Abschrecken entsteht z. B. Martensit, das zeigt es nicht (→ Wärmebehandlung). Werte wie im Tabellenbuch: 723 °C, 0,8 % C, 2,06 % C; neuere Quellen nennen 727 °C, 0,77 % C und 2,11 % C. Die Schliffbilder sind schematisch und nicht maßstäblich, die Zementitlamellen im Perlit sind dicker gezeichnet. Der δ-Bereich ist vereinfacht, Tertiärzementit ist vernachlässigt.</p>
+    <div class="fragen" id="q-erk"></div>
+  </section>
+
+  <!-- ===== Abkühlen ===== -->
+  <section class="taskbox" id="box-abk" role="tabpanel" aria-labelledby="tab-abk" hidden>
+    <p class="einleitung">Wählen Sie einen C-Gehalt und starten Sie das langsame Abkühlen von 1600 °C auf Raumtemperatur. Beobachten Sie das Schliffbild und die Abkühlkurve.</p>
+    <div class="row" style="margin-top:0"><span class="small">Werkstoff:</span><span class="chips" id="k-bsp"></span></div>
+    <div class="row">
+      <div class="regler"><label for="k-c">C-Gehalt</label><input type="range" id="k-c" min="0.05" max="6.5" step="0.01" value="0.45"><output id="k-c-o">0,45 %</output></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="k-start">▶ Abkühlen</button>
+      <button class="btn-2" id="k-reset">Zurück auf 1600 °C</button>
+      <span class="wahl" role="group" aria-label="Tempo" id="k-tempo"><button data-s="1" aria-pressed="true">langsam</button><button data-s="2.5" aria-pressed="false">schnell</button></span>
+      <span class="wahl" role="group" aria-label="Ansicht" id="k-ansicht"><button data-v="mikro" aria-pressed="false">Mikroskop</button><button data-v="phase" aria-pressed="false">Phasenbrille</button><button data-v="gef" aria-pressed="true">Gefügebrille</button></span>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div><div class="dia" id="d-abk"></div></div>
+      <div class="mikro">
+        <canvas id="m-abk" width="400" height="400" role="img" aria-label="Schematisches Schliffbild beim Abkühlen"></canvas>
+        <div class="lesewert" id="k-lese"></div>
+        <div class="listen">
+          <div id="k-lph"><h3>Phasen</h3><ul></ul></div>
+          <div id="k-lgf"><h3>Gefüge</h3><ul></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="kurve" style="margin-top:12px">
+      <h3 style="margin:0 0 4px;color:var(--fach)">Abkühlkurve</h3>
+      <canvas id="k-kurve" role="img" aria-label="Abkühlkurve: Temperatur über der Zeit mit Knick- und Haltepunkten"></canvas>
+      <div class="row"><div class="regler"><label for="k-zeit">Zeit</label><input type="range" id="k-zeit" min="0" max="1000" step="1" value="0"><output id="k-zeit-o">1600 °C</output></div></div>
+    </div>
+    <h3 style="margin:12px 0 0;color:var(--fach)">Was passiert?</h3>
+    <ol class="ereignisse" id="k-ev"></ol>
+    <p class="grenze"><b>Modellgrenze:</b> Die Zeitachse ist nur qualitativ. Bilder oberhalb von 723 °C sind Modellvorstellungen, denn ein normaler Schliff zeigt das Gefüge bei Raumtemperatur.</p>
+    <div class="fragen" id="q-abk"></div>
+  </section>
+
+  <!-- ===== Begriffe ===== -->
+  <section class="taskbox" id="box-beg" role="tabpanel" aria-labelledby="tab-beg" hidden>
+    <p class="einleitung">Jeder Begriff gibt es in zwei Fassungen. Mit „Im Diagramm“ wird die passende Stelle markiert, mit „Im Schliffbild“ öffnet sich das Erkunden an einem Beispiel.</p>
+    <div class="begriffe">
+      <div class="links">
+        <div class="row" style="margin-top:0">
+          <span class="wahl" role="group" aria-label="Ausschnitt" id="b-zoom"><button data-z="stahl" aria-pressed="false">Stahlecke</button><button data-z="voll" aria-pressed="true">ganzes Diagramm</button></span>
+        </div>
+        <div class="dia" id="d-beg"></div>
+      </div>
+      <div>
+        <div class="row" style="margin-top:0">
+          <span class="small">Erklärung:</span>
+          <span class="wahl" role="group" aria-label="Erklärung" id="b-art"><button data-a="e" aria-pressed="true">verständlich</button><button data-a="f" aria-pressed="false">fachlich</button></span>
+        </div>
+        <div id="b-liste"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Üben ===== -->
+  <section class="taskbox" id="box-ueb" role="tabpanel" aria-labelledby="tab-ueb" hidden>
+    <p class="stand" id="u-stand">Noch keine Aufgabe geprüft.</p>
+
+    <div class="uebung">
+      <h3>1. Phase, Gefügebestandteil oder beides?</h3>
+      <table class="pg" id="u1-tab"><thead><tr><th>Begriff</th><th>nur Phase</th><th>nur Gefüge&shy;bestandteil</th><th>beides</th></tr></thead><tbody></tbody></table>
+      <div class="row"><button class="btn-2" id="u1-pruef">Prüfen</button></div>
+      <div class="fb" id="u1-fb" aria-live="polite"></div>
+    </div>
+
+    <div class="uebung">
+      <h3>2. Was liegt am markierten Punkt vor?</h3>
+      <div class="grid2">
+        <div class="dia" id="d-ueb"></div>
+        <div>
+          <p id="u2-text" style="margin:0 0 6px"></p>
+          <p style="margin:0;font-weight:600">a) Welche Phasen?</p>
+          <div class="ankreuz" id="u2-ph"></div>
+          <p style="margin:0;font-weight:600">b) Welche Gefügebestandteile?</p>
+          <div class="ankreuz" id="u2-gf"></div>
+          <div class="row"><button class="btn-2" id="u2-pruef">Prüfen</button><button class="btn" id="u2-neu">Neue Aufgabe</button><button class="btn-2" id="u2-zeig" hidden>Im Schliffbild ansehen</button></div>
+          <div class="fb" id="u2-fb" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="uebung">
+      <h3>3. Linien, Punkte und Felder benennen</h3>
+      <div class="grid2">
+        <div class="dia" id="d-ueb3"></div>
+        <div>
+          <p id="u3-text" style="margin:0 0 6px;font-weight:600"></p>
+          <div class="ankreuz" id="u3-opt" style="flex-direction:column"></div>
+          <div class="row"><button class="btn-2" id="u3-pruef">Prüfen</button><button class="btn" id="u3-neu">Neue Aufgabe</button></div>
+          <div class="fb" id="u3-fb" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="uebung">
+      <h3>4. Werkstoff einordnen</h3>
+      <p id="u4-text" style="margin:0 0 6px;font-weight:600"></p>
+      <p style="margin:0">a) Wie heißt diese Gruppe?</p>
+      <div class="ankreuz" id="u4-gr"></div>
+      <p style="margin:0">b) Welches Gefüge liegt bei Raumtemperatur vor?</p>
+      <div class="ankreuz" id="u4-gf"></div>
+      <div class="row"><button class="btn-2" id="u4-pruef">Prüfen</button><button class="btn" id="u4-neu">Neue Aufgabe</button></div>
+      <div class="fb" id="u4-fb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer class="fuss"><a href="../">Labore Werkstoffkunde &amp; Chemie</a> · <a href="../../">alle Labore</a> · <a href="../../../impressum.html">Impressum</a></footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmtC=c=>c.toFixed(2).replace(".",",")+" %";
+const fmtT=T=>Math.round(T)+" °C";
+function fmtP(f){const p=f*100;if(p>0&&p<1)return"< 1 %";if(p<100&&p>99)return"> 99 %";return Math.round(p)+" %"}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// =====================================================================
+// Fachliche Grundlage: metastabiles System Fe-Fe3C (Tabellenbuch-Werte)
+// =====================================================================
+const CZ=6.67, TE=1147, TS=723, TP=1493, TD=1330, TA=1536, TG=911, TN=1392, EPS=0.004;
+const lin=(x,x0,y0,x1,y1)=>y0+(y1-y0)*(x-x0)/(x1-x0);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function interp(x,xs,ys){if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return lin(x,xs[i-1],ys[i-1],xs[i],ys[i]);return ys[ys.length-1]}
+// Linie ES (Löslichkeit von C im Austenit), leicht gekrümmt
+const ES_C=[0.8,0.98,1.22,1.47,1.79,2.06], ES_T=[723,800,900,1000,1100,1147];
+const Li={
+  tLiq:c=>c<=0.51?lin(c,0,TA,0.51,TP):c<=4.3?lin(c,0.51,TP,4.3,TE):lin(c,4.3,TE,CZ,TD),
+  cLiqD:T=>lin(T,TA,0,TP,0.51), cLiqG:T=>lin(T,TP,0.51,TE,4.3), cLiqZ:T=>lin(T,TE,4.3,TD,CZ),
+  cSolD:T=>lin(T,TA,0,TP,0.10), tSolD:c=>lin(c,0,TA,0.10,TP),
+  cSolG:T=>lin(T,TP,0.16,TE,2.06), tSolG:c=>lin(c,0.16,TP,2.06,TE),
+  cNH:T=>lin(T,TN,0,TP,0.10), cNJ:T=>lin(T,TN,0,TP,0.16),
+  tES:c=>interp(c,ES_C,ES_T), cES:T=>interp(T,ES_T,ES_C),
+  tGS:c=>lin(c,0,TG,0.8,TS), cGS:T=>lin(T,TG,0,TS,0.8), cGP:T=>lin(T,TG,0,TS,0.02),
+  cPQ:T=>0.02*Math.pow(clamp(T,0,TS)/TS,2)
+};
+// Phasenfeld an (c, T)
+function feld(c,T){
+  if(c>=CZ-1e-6)return T>=TD?"L":"Z";
+  if(T>=Li.tLiq(c))return"L";
+  if(T>TP){if(c<=0.10&&T<=Li.tSolD(c))return"d";return"Ld"}
+  if(c<=0.16&&T>TN){if(c<=Li.cNH(T))return"d";if(c<Li.cNJ(T))return"dg"}
+  if(c>4.3){if(T>TE)return"LZ"}
+  else if(c>0.16&&T>(c<=2.06?Li.tSolG(c):TE))return"Lg";
+  if(T>TS){
+    if(c<0.8){if(T>=Li.tGS(c))return"g";if(c<=Li.cGP(T))return"a";return"ag"}
+    if(c<=2.06&&T>=Li.tES(c))return"g";
+    return"gZ";
+  }
+  if(c<=Li.cPQ(T))return"a";
+  return"aZ";
+}
+const PHN={L:"Schmelze",d:"δ-Ferrit",g:"Austenit (γ)",a:"Ferrit (α)",Z:"Zementit (Fe₃C)"};
+const GFN={L:"Schmelze",d:"δ-Ferrit",g:"Austenit",aV:"Ferrit",P:"Perlit",Z1:"Primärzementit",Z2:"Sekundärzementit",Z3:"Tertiärzementit",Z:"Zementit",LdI:"Ledeburit I",LdII:"Ledeburit II"};
+const PHO=["L","d","g","a","Z"], GFO=["L","d","g","aV","P","Z1","Z2","Z3","Z","LdI","LdII"];
+function zwei(c,k1,c1,k2,c2){const f2=clamp((c-c1)/(c2-c1),0,1);return[{k:k1,f:1-f2,c:c1},{k:k2,f:f2,c:c2}]}
+function phasen(c,T,f){
+  switch(f){
+    case"L":return[{k:"L",f:1,c}];case"Z":return[{k:"Z",f:1,c:CZ}];
+    case"d":case"g":case"a":return[{k:f,f:1,c}];
+    case"Ld":return zwei(c,"d",Li.cSolD(T),"L",Li.cLiqD(T));
+    case"dg":return zwei(c,"d",Li.cNH(T),"g",Li.cNJ(T));
+    case"Lg":return zwei(c,"g",Li.cSolG(T),"L",Li.cLiqG(T));
+    case"LZ":return zwei(c,"L",Li.cLiqZ(T),"Z",CZ);
+    case"ag":return zwei(c,"a",Li.cGP(T),"g",Li.cGS(T));
+    case"gZ":return zwei(c,"g",Math.min(2.06,Li.cES(T)),"Z",CZ);
+    case"aZ":return zwei(c,"a",Li.cPQ(T),"Z",CZ);
+  }
+}
+const pf=(ph,k)=>{const x=ph.find(p=>p.k===k);return x?x.f:0};
+// Gefüge (Gleichgewicht, langsame Abkühlung) und Bauplan für das Schliffbild
+function gefuege(c,T,f,ph){
+  const G=(...a)=>{const r=[];for(let i=0;i<a.length;i+=2)if(a[i+1]>1e-9)r.push({k:a[i],f:a[i+1]});return r};
+  switch(f){
+    case"L":return{gef:G("L",1),geo:{typ:"fl"}};
+    case"Z":return{gef:G("Z",1),geo:{typ:"zem"}};
+    case"Ld":{const fd=pf(ph,"d");return{gef:G("L",1-fd,"d",fd),geo:{typ:"guss",form:"blob",prim:fd,primMat:"d",z2:0,rest:"L"}}}
+    case"d":return{gef:G("d",1),geo:{typ:"korn",innen:"d",rand:null,fr:0}};
+    case"dg":{const fg=pf(ph,"g");return{gef:G("d",1-fg,"g",fg),geo:{typ:"korn",innen:"d",rand:"g",fr:fg}}}
+    case"Lg":{const fg=pf(ph,"g");return{gef:G("L",1-fg,"g",fg),geo:{typ:"guss",form:"blob",prim:fg,primMat:"g",z2:0,rest:"L"}}}
+    case"LZ":{const fz=pf(ph,"Z");return{gef:G("L",1-fz,"Z1",fz),geo:{typ:"guss",form:"nadel",prim:fz,primMat:"Z1",z2:0,rest:"L"}}}
+    case"g":return{gef:G("g",1),geo:{typ:"korn",innen:"g",rand:null,fr:0}};
+    case"ag":{const fa=pf(ph,"a");return{gef:G("aV",fa,"g",1-fa),geo:{typ:"korn",innen:"g",rand:"aV",fr:fa}}}
+    case"a":return{gef:G("aV",1),geo:{typ:"korn",innen:"aV",rand:null,fr:0}};
+    case"gZ":{
+      if(c<=2.06){const fz=pf(ph,"Z");return{gef:G("g",1-fz,"Z2",fz),geo:{typ:"korn",innen:"g",rand:"Z2",fr:fz}}}
+      if(c<4.3-EPS){const ld=(c-2.06)/2.24,pr=1-ld,cg=Math.min(2.06,Li.cES(T)),z2=pr*(2.06-cg)/(CZ-cg);
+        return{gef:G("g",pr-z2,"Z2",z2,"LdI",ld),geo:{typ:"guss",form:"blob",prim:pr,primMat:"g",z2,rest:"LdI"}}}
+      if(c<=4.3+EPS)return{gef:G("LdI",1),geo:{typ:"guss",form:"blob",prim:0,primMat:"g",z2:0,rest:"LdI"}};
+      {const ld=(CZ-c)/(CZ-4.3);return{gef:G("Z1",1-ld,"LdI",ld),geo:{typ:"guss",form:"nadel",prim:1-ld,primMat:"Z1",z2:0,rest:"LdI"}}}
+    }
+    case"aZ":{
+      if(c<0.02){const fz=pf(ph,"Z");return{gef:G("aV",1-fz,"Z3",fz),geo:{typ:"korn",innen:"aV",rand:null,fr:0}}}
+      if(c<0.8-EPS){const P=(c-0.02)/0.78;return{gef:G("aV",1-P,"P",P),geo:{typ:"korn",innen:"P",rand:"aV",fr:1-P}}}
+      if(c<=0.8+EPS)return{gef:G("P",1),geo:{typ:"korn",innen:"P",rand:null,fr:0}};
+      if(c<=2.06){const z2=(c-0.8)/(CZ-0.8);return{gef:G("P",1-z2,"Z2",z2),geo:{typ:"korn",innen:"P",rand:"Z2",fr:z2}}}
+      if(c<4.3-EPS){const ld=(c-2.06)/2.24,pr=1-ld,z2=pr*1.26/(CZ-0.8);
+        return{gef:G("P",pr-z2,"Z2",z2,"LdII",ld),geo:{typ:"guss",form:"blob",prim:pr,primMat:"P",z2,rest:"LdII"}}}
+      if(c<=4.3+EPS)return{gef:G("LdII",1),geo:{typ:"guss",form:"blob",prim:0,primMat:"P",z2:0,rest:"LdII"}};
+      {const ld=(CZ-c)/(CZ-4.3);return{gef:G("Z1",1-ld,"LdII",ld),geo:{typ:"guss",form:"nadel",prim:1-ld,primMat:"Z1",z2:0,rest:"LdII"}}}
+    }
+  }
+}
+function zustand(c,T){
+  const f=feld(c,T),ph=phasen(c,T,f),g=gefuege(c,T,f,ph);
+  ph.sort((x,y)=>PHO.indexOf(x.k)-PHO.indexOf(y.k));g.gef.sort((x,y)=>GFO.indexOf(x.k)-GFO.indexOf(y.k));
+  return{c,T,feld:f,ph:ph.filter(p=>p.f>1e-9),gef:g.gef,geo:g.geo};
+}
+// Während eines Haltepunkts: Zustand knapp darüber und knapp darunter, Fortschritt p
+function zustandHalte(c,Th,p){
+  const a=zustand(c,Th+0.01),b=zustand(c,Th-0.01);
+  const misch=(la,lb)=>{const m={};la.forEach(x=>{m[x.k]=(m[x.k]||0)+(1-p)*x.f});lb.forEach(x=>{m[x.k]=(m[x.k]||0)+p*x.f});return m};
+  const mp=misch(a.ph,b.ph),mg=misch(a.gef,b.gef);
+  const ph=PHO.filter(k=>mp[k]>1e-9).map(k=>({k,f:mp[k],c:null}));
+  const gef=GFO.filter(k=>mg[k]>1e-9).map(k=>({k,f:mg[k]}));
+  return{c,T:Th,feld:"halte",halte:Th,p,ph,gef,geo:{typ:"halte",a:a.geo,b:b.geo,p},oben:a,unten:b};
+}
+
+// =====================================================================
+// Diagramm (SVG)
+// =====================================================================
+const W=640,H=430,ML=54,MR=16,MT=14,MB=46,PW=W-ML-MR,PH=H-MT-MB;
+const FARBE={L:"var(--f-L)",d:"var(--f-d)",g:"var(--f-g)",a:"var(--f-a)",Z:"var(--f-Z)"};
+function esKurve(vonE){const r=[];for(let c=2.06;c>=0.8-1e-9;c-=0.02)r.push([c,Li.tES(c)]);r.push([0.8,TS]);return vonE?r:r.reverse()}
+function pqKurve(vonP){const r=[];for(let T=TS;T>=0;T-=20)r.push([Li.cPQ(T),T]);r.push([0,0]);return vonP?r:r.reverse()}
+const FELDER={
+  L:{p:[[0,TA],[0.51,TP],[4.3,TE],[CZ,TD],[CZ,1600],[0,1600]],ph:["L"]},
+  Ld:{p:[[0,TA],[0.51,TP],[0.10,TP]],ph:["L","d"]},
+  d:{p:[[0,TA],[0.10,TP],[0,TN]],ph:["d"]},
+  dg:{p:[[0,TN],[0.10,TP],[0.16,TP]],ph:["d","g"]},
+  Lg:{p:[[0.51,TP],[4.3,TE],[2.06,TE],[0.16,TP]],ph:["L","g"]},
+  LZ:{p:[[4.3,TE],[CZ,TD],[CZ,TE]],ph:["L","Z"]},
+  g:{p:[[0,TN],[0.16,TP],...esKurve(true),[0,TG]],ph:["g"]},
+  ag:{p:[[0,TG],[0.8,TS],[0.02,TS]],ph:["a","g"]},
+  a:{p:[[0,TG],...pqKurve(true)],ph:["a"]},
+  gZ:{p:[[2.06,TE],[CZ,TE],[CZ,TS],...esKurve(false)],ph:["g","Z"]},
+  aZ:{p:[[CZ,TS],[CZ,0],...pqKurve(false)],ph:["a","Z"]}
+};
+const LINIEN={
+  liq:[[0,TA],[0.51,TP],[4.3,TE],[CZ,TD]],
+  sol:[[0,TA],[0.10,TP],[0.16,TP],[2.06,TE],[CZ,TE]],
+  ECF:[[2.06,TE],[CZ,TE]], PSK:[[0.02,TS],[CZ,TS]], GS:[[0,TG],[0.8,TS]],
+  ES:esKurve(true), PQ:pqKurve(true), GP:[[0,TG],[0.02,TS]], CD:[[4.3,TE],[CZ,TD]],
+  v08:[[0.8,0],[0.8,TS]], v206:[[2.06,0],[2.06,TE]], v43:[[4.3,0],[4.3,TE]]
+};
+const PUNKTE={A:[0,TA,6,-7,"start"],C:[4.3,TE,0,-10,"middle"],D:[CZ,TD,-8,-6,"end"],E:[2.06,TE,-6,-8,"end"],F:[CZ,TE,-8,-7,"end"],
+  G:[0,TG,6,-8,"start"],K:[CZ,TS,-8,-7,"end"],P:[0.02,TS,6,14,"start"],S:[0.8,TS,0,17,"middle"],Q:[0,0,6,-7,"start"]};
+// Beschriftungen [Text, c, T, Klasse, Leiter-c, Leiter-T]
+const LAB={
+  phase:{
+    stahl:[["Schmelze",1.6,1530],["Schmelze + γ",1.55,1325],["γ (Austenit)",0.78,1060],["α + γ",0.28,812,"klein"],["γ + Fe₃C",1.85,905],["α + Fe₃C",1.2,360],
+           ["α",0.24,640,"",0.006,790],["δ-Bereich (vereinfacht)",0.62,1588,"klein grau",0.03,1470]],
+    voll:[["Schmelze",3.3,1480],["Schmelze + γ",2.5,1235],["Schmelze +\nFe₃C",6.05,1195,"klein"],["γ (Austenit)",0.62,1050,"klein"],["α+γ",0.2,812,"klein"],
+          ["γ + Fe₃C",3.8,930],["α + Fe₃C",3.3,360],["α",0.55,640,"klein",0.006,790],["δ (vereinfacht)",1.1,1588,"klein grau",0.03,1470]]
+  },
+  gef:{
+    stahl:[["Schmelze",1.6,1530],["Schmelze + Austenit",1.55,1325],["Austenit",0.78,1060],["Ferrit +\nAustenit",0.22,800,"klein"],["Austenit +\nSek.-Zementit",1.7,890,"klein"],
+           ["Ferrit + Perlit",0.41,420],["Perlit +\nSekundärzementit",1.43,420],["Perlit",0.8,110],["Ferrit",0.27,640,"klein",0.006,790],["δ-Bereich (vereinfacht)",0.62,1588,"klein grau",0.03,1470]],
+    voll:[["Schmelze",3.3,1480],["Schmelze +\nAustenit",2.5,1240,"klein"],["Schmelze +\nPrimärzem.",6.05,1195,"klein"],["Austenit",0.62,1050,"klein"],["Austenit +\nSek.-Z.",1.55,880,"klein"],
+          ["Austenit + Sek.-Z.\n+ Ledeburit I",3.18,930,"klein"],["Primärzementit\n+ Ledeburit I",5.48,930,"klein"],["Ferrit\n+ Perlit",0.41,420,"klein"],["Perlit +\nSek.-Z.",1.43,420,"klein"],
+          ["Perlit + Sek.-Z.\n+ Ledeburit II",3.18,420,"klein"],["Primärzementit\n+ Ledeburit II",5.48,420,"klein"],["Perlit",0.8,110,"klein"],["Ledeburit",4.3,110,"klein"],["Ferrit",0.55,640,"klein",0.006,790]]
+  }
+};
+let dCount=0;
+function Diagramm(host,opt){
+  opt=opt||{};
+  const id="dg"+(++dCount);
+  const st={zoom:opt.zoom||"stahl",labels:opt.labels||"phase",hl:[],punkt:null,vlinie:null,mitLabels:opt.mitLabels!==false};
+  const xmax=()=>st.zoom==="stahl"?2.4:CZ;
+  const X=c=>ML+c/xmax()*PW, Y=T=>MT+(1-T/1600)*PH;
+  const pts=a=>a.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("role","img");
+  svg.setAttribute("aria-label","Eisen-Kohlenstoff-Diagramm: Temperatur über dem Kohlenstoffgehalt");
+  host.appendChild(svg);
+  function txt(s,x,y,cls,anchor){const z=s.split("\n");const dy=z.length>1?-(z.length-1)*0.55:0;
+    return`<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor||"middle"}" dominant-baseline="middle">`+z.map((t,i)=>`<tspan x="${x}" dy="${i===0?dy+"em":"1.1em"}">${t}</tspan>`).join("")+"</text>"}
+  function render(){
+    const xm=xmax();let s=`<defs><clipPath id="${id}c"><rect x="${ML}" y="${MT}" width="${PW}" height="${PH}"/></clipPath>`;
+    const paare=[["L","g"],["L","d"],["d","g"],["L","Z"],["a","g"],["g","Z"],["a","Z"]];
+    for(const[p,q]of paare)s+=`<pattern id="${id}${p}${q}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4.5" height="9" fill="${FARBE[p]}"/><rect x="4.5" width="4.5" height="9" fill="${FARBE[q]}"/></pattern>`;
+    s+=`</defs>`;
+    // Gitter und Achsen
+    for(let T=0;T<=1600;T+=200)s+=`<line class="grid" x1="${ML}" x2="${ML+PW}" y1="${Y(T)}" y2="${Y(T)}"/>`;
+    s+=`<g clip-path="url(#${id}c)">`;
+    for(const[k,fd]of Object.entries(FELDER)){
+      const fill=fd.ph.length===1?FARBE[fd.ph[0]]:`url(#${id}${fd.ph[0]}${fd.ph[1]})`;
+      s+=`<polygon points="${pts(fd.p)}" fill="${fill}" fill-opacity="${fd.ph.length===1?0.3:0.26}" stroke="none"/>`;
+    }
+    // Linien
+    const L=(a,cls)=>`<polyline class="ln ${cls||""}" points="${pts(a)}"/>`;
+    s+=L([[0,TN],[0.10,TP]],"neben")+L([[0,TN],[0.16,TP]],"neben")+L([[0.10,TP],[0.51,TP]],"neben")+L([[0,TA],[0.10,TP]],"neben");
+    s+=L(LINIEN.v206,"gestr");
+    if(st.labels==="gef"){s+=L(LINIEN.v08,"gestr")+L(LINIEN.v43,"gestr")}
+    s+=L([[0,TA],[0.51,TP],[4.3,TE],[CZ,TD]])+L([[0.16,TP],[2.06,TE]])+L(LINIEN.ECF)+L(LINIEN.PSK)+L(LINIEN.GS)+L(LINIEN.ES)+L(LINIEN.GP)+L(LINIEN.PQ)+L([[CZ,0],[CZ,TD]]);
+    // Hervorhebungen
+    for(const h of st.hl){
+      const[t,k]=h.split(":");
+      if(t==="feld"&&FELDER[k])s+=`<polygon class="hlf" points="${pts(FELDER[k].p)}"/>`;
+      if(t==="linie"&&LINIEN[k])s+=`<polyline class="hl" points="${pts(LINIEN[k])}"/>`;
+      if(t==="punkt"&&PUNKTE[k])s+=`<circle class="hlp" cx="${X(PUNKTE[k][0])}" cy="${Y(PUNKTE[k][1])}" r="11"/>`;
+    }
+    s+=`</g>`;
+    // Beschriftungen
+    if(st.mitLabels){
+      for(const l of LAB[st.labels][st.zoom]){
+        const[t,c,T,cls,lc,lT]=l;if(c>xm)continue;
+        if(lc!==undefined)s+=`<line class="leader" x1="${X(c)}" y1="${Y(T)+6}" x2="${X(lc)}" y2="${Y(lT)}"/>`;
+        s+=txt(t,X(c).toFixed(1),Y(T).toFixed(1),"lab "+(cls||""));
+      }
+      s+=`<text class="band" x="${X(1.03)}" y="${Y(28)}" text-anchor="middle">STAHL</text>`;
+      s+=`<text class="band" x="${xm>3?X(4.36):X(2.24)}" y="${Y(28)}" text-anchor="middle">${xm>3?"GUSSEISEN":"GUSS →"}</text>`;
+    }
+    for(const[k,v]of Object.entries(PUNKTE)){if(v[0]>xm)continue;s+=`<text class="pkt" x="${X(v[0])+v[2]}" y="${Y(v[1])+v[3]}" text-anchor="${v[4]}">${k}</text>`}
+    if(xm<3)s+=`<text class="pkt" x="${ML+PW-4}" y="${Y(TE)-7}" text-anchor="end">→ E–C–F</text>`;
+    // Temperaturen an den Linien
+    s+=`<text class="temp" x="${ML+PW-4}" y="${Y(TS)+13}" text-anchor="end">723 °C</text><text class="temp" x="${ML+PW-4}" y="${Y(TE)+13}" text-anchor="end">1147 °C</text>`;
+    // Achsen
+    s+=`<polyline class="ax" points="${ML},${MT} ${ML},${MT+PH} ${ML+PW},${MT+PH}"/>`;
+    const yt=[[0],[200],[400],[600],[723,1],[911,1],[1000],[1147,1],[1400],[1536,1]];
+    for(const[T,b]of yt)s+=`<line class="ax" x1="${ML-4}" x2="${ML}" y1="${Y(T)}" y2="${Y(T)}"/><text class="tick ${b?"bes":""}" x="${ML-7}" y="${Y(T)}" text-anchor="end" dominant-baseline="middle">${T}</text>`;
+    const xt=xm<3?[[0],[0.5],[0.8,1],[1.0],[1.5],[2.06,1]]:[[0],[0.8,1],[2.06,1],[3],[4.3,1],[5],[6.67,1]];
+    for(const[c,b]of xt)s+=`<line class="ax" x1="${X(c)}" x2="${X(c)}" y1="${MT+PH}" y2="${MT+PH+4}"/><text class="tick ${b?"bes":""}" x="${X(c)}" y="${MT+PH+16}" text-anchor="middle">${String(c).replace(".",",")}</text>`;
+    s+=`<text class="axt" x="${ML+PW/2}" y="${H-6}" text-anchor="middle">Kohlenstoffgehalt in %</text>`;
+    s+=`<text class="axt" transform="translate(13 ${MT+PH/2}) rotate(-90)" text-anchor="middle">Temperatur in °C</text>`;
+    if(xm>3)s+=`<text class="pkt" x="${X(CZ)-4}" y="${MT+12}" text-anchor="end">Fe₃C</text>`;
+    s+=`<g id="${id}m"></g>`;
+    svg.innerHTML=s;marker();
+  }
+  function marker(){
+    const g=svg.querySelector("#"+id+"m");if(!g)return;let s="";
+    if(st.vlinie!=null&&st.vlinie<=xmax())s+=`<line class="vl" x1="${X(st.vlinie)}" x2="${X(st.vlinie)}" y1="${MT}" y2="${MT+PH}"/>`;
+    if(st.punkt){const{c,T}=st.punkt;if(c<=xmax()+1e-9){const x=X(c),y=Y(T);
+      if(st.vlinie==null)s+=`<line class="mkl" x1="${ML}" x2="${x}" y1="${y}" y2="${y}"/><line class="mkl" x1="${x}" x2="${x}" y1="${y}" y2="${MT+PH}"/>`;
+      s+=`<circle class="mk" cx="${x}" cy="${y}" r="7"/>`}}
+    g.innerHTML=s;
+  }
+  if(opt.pick){
+    host.classList.add("pick");
+    let ziehen=false;
+    const wert=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+      return{c:clamp((q.x-ML)/PW*xmax(),0,xmax()),T:clamp((1-(q.y-MT)/PH)*1600,0,1600)}};
+    svg.addEventListener("pointerdown",e=>{ziehen=true;svg.setPointerCapture(e.pointerId);opt.pick(wert(e))});
+    svg.addEventListener("pointermove",e=>{if(ziehen)opt.pick(wert(e))});
+    const ende=()=>{ziehen=false};svg.addEventListener("pointerup",ende);svg.addEventListener("pointercancel",ende);
+  }
+  render();
+  return{
+    st,xmax,render,
+    zoom(z){st.zoom=z;render()},labels(l){if(st.labels!==l){st.labels=l;render()}},
+    hl(a){st.hl=a||[];render()},punkt(c,T){st.punkt=c==null?null:{c,T};marker()},vlinie(c){st.vlinie=c;marker()}
+  };
+}
+// Anteile bei Raumtemperatur (Phasen oben, Gefüge unten)
+const FG={L:"var(--f-L)",d:"var(--f-d)",g:"var(--f-g)",aV:"var(--f-a)",a:"var(--f-a)",P:"var(--f-P)",Z1:"var(--f-Z)",Z2:"var(--f-Z)",Z3:"var(--f-Z)",Z:"var(--f-Z)",LdI:"var(--f-Ld)",LdII:"var(--f-Ld)"};
+function Anteile(host){
+  const AH=150,y0=8,h=52,gap=22;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox",`0 0 ${W} ${AH}`);
+  svg.setAttribute("role","img");svg.setAttribute("aria-label","Anteile der Phasen und Gefügebestandteile bei Raumtemperatur über dem C-Gehalt");
+  host.appendChild(svg);let xm=2.4;
+  const X=c=>ML+c/xm*PW;
+  function band(keysFn,top){
+    const cs=[];for(let c=0;c<=xm+1e-9;c+=xm/300)cs.push(Math.min(c,CZ-1e-4));
+    const reihen=cs.map(keysFn);const keys=[];reihen.forEach(r=>Object.keys(r).forEach(k=>{if(!keys.includes(k))keys.push(k)}));
+    keys.sort((a,b)=>GFO.concat(PHO).indexOf(a)-GFO.concat(PHO).indexOf(b));
+    let s="";const unten=cs.map(()=>0);
+    for(const k of keys){
+      const lo=unten.slice(),hi=reihen.map((r,i)=>lo[i]+(r[k]||0));
+      const p=cs.map((c,i)=>`${X(c).toFixed(1)},${(top+h-hi[i]*h).toFixed(1)}`).concat(cs.map((c,i)=>`${X(c).toFixed(1)},${(top+h-lo[i]*h).toFixed(1)}`).reverse());
+      s+=`<polygon points="${p.join(" ")}" fill="${FG[k]}" fill-opacity=".85"/>`;hi.forEach((v,i)=>unten[i]=v);
+    }
+    return s+`<rect x="${ML}" y="${top}" width="${PW}" height="${h}" fill="none" stroke="var(--line)"/>`;
+  }
+  function render(zoom,c){
+    xm=zoom==="stahl"?2.4:CZ;
+    const ph=c=>{const z=zustand(c,20),r={};z.ph.forEach(p=>r[p.k]=p.f);return r};
+    const gf=c=>{const z=zustand(c,20),r={};z.gef.forEach(p=>r[p.k]=(r[p.k]||0)+p.f);if(r.Z3){r.aV=(r.aV||0)+r.Z3;delete r.Z3}return r};
+    let s=band(ph,y0)+band(gf,y0+h+gap);
+    s+=`<text class="tick" x="${ML-6}" y="${y0+h/2}" text-anchor="end" dominant-baseline="middle">Phasen</text><text class="tick" x="${ML-6}" y="${y0+h+gap+h/2}" text-anchor="end" dominant-baseline="middle">Gefüge</text>`;
+    const xt=xm<3?[0,0.8,2.06]:[0,0.8,2.06,4.3,6.67];
+    for(const t of xt)s+=`<text class="tick" x="${X(t)}" y="${y0+h+13}" text-anchor="middle">${String(t).replace(".",",")}</text>`;
+    if(c!=null&&c<=xm){const x=X(c);s+=`<line x1="${x}" x2="${x}" y1="${y0-4}" y2="${y0+2*h+gap+4}" stroke="var(--ink)" stroke-width="2.5"/><line x1="${x}" x2="${x}" y1="${y0-4}" y2="${y0+2*h+gap+4}" stroke="var(--card)" stroke-width="1" stroke-dasharray="3 3"/>`}
+    s+=`<text class="tick" x="${ML+PW/2}" y="${AH-4}" text-anchor="middle">Kohlenstoffgehalt in %</text>`;
+    svg.innerHTML=s;
+  }
+  return{render};
+}
+
+// =====================================================================
+// Schliffbild (schematisch, aus festen Zufallskeimen berechnet)
+// =====================================================================
+const SZ=400,RAD=197,MX=200,MY=200;
+const GEO=(function(){
+  const rnd=mulberry(20261206);
+  const n=SZ*SZ,inn=new Uint8Array(n);
+  function keime(anz,abst,radius){const k=[];let v=0;while(k.length<anz&&v<20000){v++;const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*radius;const x=MX+r*Math.cos(a),y=MY+r*Math.sin(a);
+    if(k.every(q=>(q[0]-x)**2+(q[1]-y)**2>abst*abst))k.push([x,y])}return k}
+  const gk=keime(30,58,250), ck=keime(140,22,250);
+  const cAng=ck.map(()=>rnd()*Math.PI), cRank=ck.map(()=>rnd());
+  const gPh=gk.map(()=>rnd()*6.283), gPh2=gk.map(()=>rnd()*6.283);
+  const nad=[];for(let i=0;i<30;i++){const a=rnd()*Math.PI,r=Math.sqrt(rnd())*200;nad.push({x:MX+r*Math.cos(a*2),y:MY+r*Math.sin(a*2),ux:Math.cos(a),uy:Math.sin(a),L:55+rnd()*85,w:5+rnd()*4})}
+  const gi=new Int16Array(n),ci=new Int16Array(n),d1=new Float32Array(n),bd=new Float32Array(n),nd=new Float32Array(n),lam=new Float32Array(n),lam2=new Float32Array(n),spot=new Uint8Array(n),nz=new Float32Array(n);
+  const idx=[];
+  const LAM=11,a=10,hh=a*Math.sqrt(3)/2,rs=0.371*a;
+  for(let y=0;y<SZ;y++)for(let x=0;x<SZ;x++){
+    const i=y*SZ+x;if((x-MX)**2+(y-MY)**2>RAD*RAD)continue;inn[i]=1;idx.push(i);
+    let b1=1e9,b2=1e9,j1=0,j2=0;
+    for(let k=0;k<gk.length;k++){const d=(gk[k][0]-x)**2+(gk[k][1]-y)**2;if(d<b1){b2=b1;j2=j1;b1=d;j1=k}else if(d<b2){b2=d;j2=k}}
+    gi[i]=j1;{const th=Math.atan2(y-gk[j1][1],x-gk[j1][0]);d1[i]=Math.sqrt(b1)/(1+0.14*Math.sin(4*th+gPh[j1])+0.07*Math.sin(7*th+gPh2[j1]))}
+    const sx=gk[j2][0]-gk[j1][0],sy=gk[j2][1]-gk[j1][1];bd[i]=(b2-b1)/(2*Math.sqrt(sx*sx+sy*sy));
+    let cb=1e9,cj=0;for(let k=0;k<ck.length;k++){const d=(ck[k][0]-x)**2+(ck[k][1]-y)**2;if(d<cb){cb=d;cj=k}}
+    ci[i]=cj;const s=(x*Math.cos(cAng[cj])+y*Math.sin(cAng[cj]))/LAM;lam[i]=s-Math.floor(s);
+    const s2=(x*Math.cos(cAng[cj]+1)+y*Math.sin(cAng[cj]+1))/3.4;lam2[i]=s2-Math.floor(s2);
+    let m=1e9;for(const q of nad){const dx=x-q.x,dy=y-q.y,al=Math.abs(dx*q.ux+dy*q.uy)/q.L,pe=Math.abs(-dx*q.uy+dy*q.ux)/q.w;m=Math.min(m,Math.max(al,pe))}nd[i]=m;
+    const r=Math.round(y/hh),off=(r&1)?a/2:0;let sp=0;
+    for(let rr=r-1;rr<=r+1;rr++){const o=(rr&1)?a/2:0,cc=Math.round((x-o)/a);for(let q=cc-1;q<=cc+1;q++){const px=q*a+o,py=rr*hh;if((px-x)**2+(py-y)**2<rs*rs)sp=1}}
+    spot[i]=sp;nz[i]=rnd();
+  }
+  function rang(arr){const o=idx.slice().sort((p,q)=>arr[p]-arr[q]);const r=new Float32Array(n);o.forEach((i,k)=>r[i]=k/o.length);return r}
+  return{n,inn,idx,gi,ci,cRank,lam,lam2,spot,nz,rD1:rang(d1),rBd:rang(bd),rNd:rang(nd)};
+})();
+const MAT={L:0,d:1,g:2,aV:3,P:4,Z1:5,Z2:6,Z:7,LdI:8,LdII:9};
+function klass(i,geo){
+  switch(geo.typ){
+    case"fl":return 0;
+    case"zem":return 7;
+    case"korn":return(geo.fr>0&&GEO.rBd[i]<geo.fr)?MAT[geo.rand]:MAT[geo.innen];
+    case"guss":{
+      const r=geo.form==="blob"?GEO.rD1[i]:GEO.rNd[i];
+      if(r<geo.prim){if(geo.form==="blob"&&geo.z2>0&&r>=geo.prim-geo.z2)return 6;return MAT[geo.primMat]}
+      return MAT[geo.rest];
+    }
+    case"halte":return GEO.cRank[GEO.ci[i]]<geo.p?klass(i,geo.b):klass(i,geo.a);
+  }
+  return 0;
+}
+function hex(h){h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+const C={L:hex("F0D55A"),d:hex("9FB8C8"),g:hex("E69F00"),a:hex("56B4E9"),Z:hex("4B2E83"),P:hex("CC79A7"),Pd:hex("A9578A"),Ld:hex("8C6A3F"),Ldh:hex("B08A5C"),
+  mA:hex("ECECE4"),mZ:hex("FAFAF3"),mPd:hex("5F5F5A"),mPh:hex("D8D8D0"),mG:hex("D9D3C7"),mD:hex("C9D3DA"),mL:hex("F59E3B")};
+const ZF=0.24; // sichtbarer Anteil der Zementitlamellen (tatsächlich ca. 12 %)
+function farbe(m,i,v){
+  const G=GEO;
+  if(v==="phase"){switch(m){
+    case 0:return C.L;case 1:return C.d;case 2:return C.g;case 3:return C.a;case 4:return G.lam[i]<ZF?C.Z:C.a;
+    case 5:case 6:case 7:return C.Z;case 8:return G.spot[i]?C.g:C.Z;case 9:return G.spot[i]?(G.lam2[i]<0.3?C.Z:C.a):C.Z}}
+  if(v==="gef"){switch(m){
+    case 0:return C.L;case 1:return C.d;case 2:return C.g;case 3:return C.a;case 4:return G.lam[i]<ZF?C.Pd:C.P;
+    case 5:case 6:case 7:return C.Z;case 8:case 9:return G.spot[i]?C.Ldh:C.Ld}}
+  switch(m){
+    case 0:return C.mL;case 1:return C.mD;case 2:return C.mG;case 3:return C.mA;case 4:return G.lam[i]<ZF?C.mPh:C.mPd;
+    case 5:case 6:case 7:return C.mZ;case 8:return G.spot[i]?C.mG:C.mZ;case 9:return G.spot[i]?C.mPd:C.mZ}
+}
+function Schliff(canvas){
+  const ctx=canvas.getContext("2d"),img=ctx.createImageData(SZ,SZ),mat=new Int8Array(SZ*SZ).fill(-1);
+  function render(z,v){
+    const G=GEO,d=img.data;
+    for(const i of G.idx)mat[i]=klass(i,z.geo);
+    for(const i of G.idx){
+      const m=mat[i];let col=farbe(m,i,v),k=1;
+      if(m===0){k=0.93+0.07*G.nz[i]}
+      else{
+        const r=mat[i+1],u=mat[i+SZ];
+        const rand=(r>=0&&r!==m)||(u>=0&&u!==m);
+        let kg=false;
+        if(!rand){
+          if((m===2||m===1||m===7)&&(G.gi[i]!==G.gi[i+1]||G.gi[i]!==G.gi[i+SZ]))kg=true;
+          if(m===3&&(G.ci[i]!==G.ci[i+1]||G.ci[i]!==G.ci[i+SZ])&&mat[i+1]===3&&mat[i+SZ]===3)kg=true;
+        }
+        if(rand||kg)k=v==="mikro"?0.3:0.55;
+      }
+      const o=i*4;d[o]=col[0]*k;d[o+1]=col[1]*k;d[o+2]=col[2]*k;d[o+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+  }
+  return{render};
+}
+
+// =====================================================================
+// Listen, Zähler, Texte
+// =====================================================================
+function swatch(k,istPhase){
+  if(!istPhase&&k==="P")return`<span class="sw str" style="--a:var(--f-P);--b:#A9578A"></span>`;
+  if(!istPhase&&(k==="LdI"||k==="LdII"))return`<span class="sw" style="background:var(--f-Ld)"></span>`;
+  return`<span class="sw" style="background:${FG[k]}"></span>`;
+}
+function listen(z,ph,gf,aktiv){
+  ph.querySelector("ul").innerHTML=z.ph.map(p=>`<li>${swatch(p.k,true)}<span>${PHN[p.k]}${p.c!=null&&z.ph.length>1?`<small>${p.c<0.005?"enthält praktisch keinen C":"enthält "+fmtC(p.c)+" C"}</small>`:""}</span><span class="pz">${fmtP(p.f)}</span></li>`).join("");
+  gf.querySelector("ul").innerHTML=z.gef.map(p=>{let zus="";
+    if(p.k==="P")zus="<small>aus Ferrit + Zementit</small>";
+    if(p.k==="LdI")zus="<small>aus Austenit + Zementit</small>";
+    if(p.k==="LdII")zus="<small>aus Perlit + Zementit</small>";
+    if(p.k==="Z3")zus="<small>winzig, im Bild nicht gezeigt</small>";
+    return`<li>${swatch(p.k,false)}<span>${GFN[p.k]}${zus}</span><span class="pz">${fmtP(p.f)}</span></li>`}).join("");
+  ph.classList.toggle("aktiv",aktiv==="phase");gf.classList.toggle("aktiv",aktiv==="gef");
+}
+function feldText(z){
+  const c=z.c,T=z.T;
+  switch(z.feld){
+    case"L":return c>=CZ-1e-6?"Flüssig. (Zementit zerfällt beim Erhitzen, die Linie oberhalb D ist unsicher.)":"Alles flüssig: Die Schmelze ist eine einzige Phase. Ein Gefüge im festen Sinn gibt es noch nicht.";
+    case"Ld":return"Erstarrung im δ-Bereich: δ-Ferrit-Kristalle in der Schmelze (vereinfacht dargestellt).";
+    case"d":return"δ-Ferrit (krz). Er ist nur knapp unter dem Schmelzpunkt beständig und für die Praxis kaum wichtig.";
+    case"dg":return"δ-Ferrit wandelt sich in Austenit um (vereinfacht dargestellt).";
+    case"Lg":return c<=2.06?"Erstarrungsbereich: Austenitkristalle wachsen in der Schmelze (Primärkristallisation).":"Erstarrungsbereich: Primäre Austenitkristalle wachsen. Die Restschmelze reichert sich mit Kohlenstoff an, bis 4,3 % erreicht sind.";
+    case"LZ":return"Erstarrungsbereich: Primärzementit wächst als Nadeln in der Schmelze. Die Restschmelze verarmt an Kohlenstoff bis 4,3 %.";
+    case"g":return"Nur Austenit (kfz). Der ganze Kohlenstoff ist im Gitter gelöst. Einphasig: Phase und Gefügebestandteil sind hier dasselbe.";
+    case"ag":return"Ferrit wächst an den Korngrenzen des Austenits. Der restliche Austenit nimmt den Kohlenstoff auf, sein C-Gehalt steigt Richtung 0,8 %.";
+    case"a":return"Nur Ferrit (krz). Er kann fast keinen Kohlenstoff lösen.";
+    case"gZ":
+      if(c<=2.06)return"Der Austenit kann nicht mehr den ganzen Kohlenstoff lösen. Der Überschuss scheidet sich als Sekundärzementit an den Korngrenzen aus.";
+      if(c<4.3-EPS)return"Ledeburit I (Austenit + Zementit) umgibt die primären Austenitkörner, an deren Rand sich Sekundärzementit ausscheidet. Zwei Phasen, aber drei Gefügebestandteile.";
+      if(c<=4.3+EPS)return"Nur Ledeburit I: ein Gefügebestandteil aus zwei Phasen (Austenit + Zementit).";
+      return"Primärzementit-Nadeln in Ledeburit I. Phasen: nur Austenit und Zementit.";
+    case"aZ":
+      if(c<0.02)return"Ferrit. Unterhalb der Linie PQ scheidet sich etwas Tertiärzementit aus, so wenig, dass man ihn meist vernachlässigt.";
+      if(c<0.8-EPS)return"Ferrit + Perlit. Phasen sind nur Ferrit und Zementit. Der Zementit steckt vollständig im Perlit, deshalb ist er hier kein eigener Gefügebestandteil.";
+      if(c<=0.8+EPS)return"Nur Perlit: <b>ein</b> Gefügebestandteil, aber <b>zwei</b> Phasen (Ferrit + Zementit in Lamellen).";
+      if(c<=2.06)return"Perlit, umgeben von einem Netz aus Sekundärzementit. Zementit tritt hier doppelt auf: im Perlit und als eigener Gefügebestandteil an den Korngrenzen.";
+      if(c<4.3-EPS)return"Perlit (aus dem primären Austenit) mit Sekundärzementit in Ledeburit II. Viel Zementit: hart und spröde, typisch für weißes Gusseisen.";
+      if(c<=4.3+EPS)return"Nur Ledeburit II: Perlitinseln in Zementit.";
+      return"Primärzementit-Nadeln in Ledeburit II. Sehr hart und spröde.";
+    case"Z":return"Reiner Zementit (Fe₃C, 6,67 % C). Hier endet das Diagramm.";
+  }
+  return"";
+}
+function linienHinweis(c,T){
+  if(Math.abs(T-TS)<=3&&c>0.02)return`<span class="warn">Sie stehen auf der Linie PSK (723 °C). Hier läuft die eutektoide Umwandlung: Der Austenit mit 0,8 % C wird zu Perlit. Darüber Austenit, darunter Perlit.</span>`;
+  if(Math.abs(T-TE)<=3&&c>2.06)return`<span class="warn">Sie stehen auf der Eutektikalen ECF (1147 °C). Hier erstarrt die Restschmelze mit 4,3 % C zu Ledeburit.</span>`;
+  return"";
+}
+
+// =====================================================================
+// Erkunden
+// =====================================================================
+const E={c:0.45,T:20,ansicht:"phase",zoom:"stahl"};
+const dErk=Diagramm($("d-erk"),{zoom:"stahl",labels:"phase",pick:p=>{E.c=Math.round(p.c*100)/100;E.T=Math.round(p.T);eUpdate(true)}});
+const aErk=Anteile($("a-erk"));
+const sErk=Schliff($("m-erk"));
+const BSP=[[0.15,"C15"],[0.45,"C45"],[0.8,"C80"],[1.2,"C120"],[3.5,"Gusseisen 3,5 %"],[4.3,"4,3 % (eutektisch)"],[5.5,"5,5 %"]];
+$("e-bsp").innerHTML=BSP.map(([c,n])=>`<button data-c="${c}">${n}</button>`).join("");
+$("e-bsp").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{E.c=+b.dataset.c;if(E.c>2.4&&E.zoom==="stahl")eZoom("voll");eUpdate(true)}));
+function eZoom(z){E.zoom=z;$("e-zoom").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===z));
+  const ec=$("e-c");ec.max=z==="stahl"?2.4:6.67;if(E.c>+ec.max)E.c=+ec.max;dErk.zoom(z);eUpdate(true)}
+$("e-zoom").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>eZoom(b.dataset.z)));
+function eAnsicht(v){E.ansicht=v;$("e-ansicht").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));dErk.labels(v==="phase"?"phase":"gef");eUpdate(false)}
+$("e-ansicht").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>eAnsicht(b.dataset.v)));
+$("e-c").addEventListener("input",e=>{E.c=+e.target.value;eUpdate(true)});
+$("e-t").addEventListener("input",e=>{E.T=+e.target.value;eUpdate(false)});
+let letzteC=null;
+function eUpdate(cNeu){
+  $("e-c").value=E.c;$("e-t").value=E.T;$("e-c-o").textContent=fmtC(E.c);$("e-t-o").textContent=fmtT(E.T);
+  dErk.punkt(E.c,E.T);
+  if(cNeu||letzteC!==E.c+E.zoom){aErk.render(E.zoom,E.c);letzteC=E.c+E.zoom}
+  const z=zustand(E.c,E.T);sErk.render(z,E.ansicht);
+  $("e-nph").textContent=z.ph.length;$("e-ngf").textContent=z.gef.filter(g=>g.k!=="Z3").length;
+  listen(z,$("e-lph"),$("e-lgf"),E.ansicht);
+  $("e-status").innerHTML=`<b>${fmtC(E.c)} C bei ${fmtT(E.T)}:</b> `+feldText(z)+linienHinweis(E.c,E.T);
+  const hinweis={phase:"Phasenbrille: Farbe = Phase. Perlit zerfällt in Ferrit- und Zementitstreifen.",gef:"Gefügebrille: Farbe = Gefügebestandteil. Perlit und Ledeburit sind je ein Bestandteil.",mikro:"So etwa sieht ein geätzter Schliff aus: Ferrit und Zementit hell, Perlit dunkel."}[E.ansicht];
+  $("e-modell").textContent=hinweis+(E.T>TS+3&&z.feld!=="L"?" Oberhalb 723 °C: Modellvorstellung.":"");
+}
+function geheZu(c,T,v){zeige("erk");if(c>2.4&&E.zoom==="stahl")eZoom("voll");E.c=c;E.T=T;if(v)eAnsicht(v);eUpdate(true);$("d-erk").scrollIntoView({behavior:"smooth",block:"start"})}
+
+// =====================================================================
+// Abkühlen
+// =====================================================================
+const K={c:0.45,t:0,lauf:false,tempo:1,ansicht:"gef",sim:null,evGezeigt:-1};
+const dAbk=Diagramm($("d-abk"),{zoom:"stahl",labels:"gef",pick:p=>{kSetC(Math.max(0.05,Math.round(p.c*100)/100))}});
+const sAbk=Schliff($("m-abk"));
+const KBSP=[[0.15,"C15"],[0.45,"C45"],[0.8,"C80"],[1.2,"C120"],[3.5,"Gusseisen 3,5 %"],[4.3,"4,3 %"],[5.5,"5,5 %"]];
+$("k-bsp").innerHTML=KBSP.map(([c,n])=>`<button data-c="${c}">${n}</button>`).join("");
+$("k-bsp").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>kSetC(+b.dataset.c)));
+function evText(von,nach,c){
+  const k=von+">"+nach;
+  const T={"L>Lg":["Liquiduslinie: Die ersten Austenitkristalle wachsen aus der Schmelze (Primärkristallisation).","Knickpunkt"],
+    "L>Ld":["Liquiduslinie: Die ersten δ-Ferrit-Kristalle entstehen (vereinfacht).","Knickpunkt"],
+    "L>LZ":["Liquiduslinie: Primärzementit kristallisiert als Nadeln aus der Schmelze.","Knickpunkt"],
+    "Ld>d":["Soliduslinie: Alles ist fest, nur δ-Ferrit.","Knickpunkt"],
+    "d>dg":["δ-Ferrit beginnt, sich in Austenit umzuwandeln.",""],
+    "dg>g":["Nur noch Austenit.",""],
+    "Lg>g":["Soliduslinie: Alles ist fest, es gibt nur Austenitkörner.","Knickpunkt"],
+    "g>ag":["Linie GS (A3): Ferrit bildet sich an den Korngrenzen des Austenits. Der Rest-Austenit reichert sich mit Kohlenstoff an.","Knickpunkt"],
+    "g>gZ":["Linie ES (Acm): Der Austenit ist übersättigt. Sekundärzementit scheidet sich an den Korngrenzen aus, der Austenit verarmt Richtung 0,8 % C.","Knickpunkt"],
+    "ag>a":["Linie GP: Aller Austenit ist zu Ferrit geworden.",""],
+    "a>aZ":["Linie PQ: Aus dem Ferrit scheidet sich eine Spur Tertiärzementit aus.",""]};
+  return T[k]||null;
+}
+function anteilGamma723(c){return pf(zustand(c,TS+0.01).ph,"g")}
+function simuliere(c){
+  const pts=[],ev=[];let t=0,T=1600,vorher=feld(c,T);pts.push({t,T});
+  const w={L:1,Ld:2.4,d:1,dg:1.3,Lg:2.4,LZ:2,g:1,ag:1.7,gZ:1.25,a:1,aZ:1,Z:1};
+  const halte=[];
+  if(c>0.10&&c<0.51)halte.push({T:TP,d:110,art:"perit"});
+  if(c>2.06&&c<CZ)halte.push({T:TE,d:900*(c<4.3?(c-2.06)/2.24:(CZ-c)/(CZ-4.3)),art:"eut"});
+  if(c>0.02&&c<CZ)halte.push({T:TS,d:650*anteilGamma723(c),art:"eutd"});
+  const rate=T=>1750/(T+150);
+  const dT=0.5;
+  while(T>20){
+    let Tn=Math.max(20,T-dT);
+    const h=halte.find(x=>x.T<T&&x.T>=Tn);
+    if(h)Tn=h.T;
+    const f=feld(c,(T+Tn)/2);
+    t+=(T-Tn)*rate((T+Tn)/2)*(w[f]||1);T=Tn;
+    if(h){
+      pts.push({t,T});
+      const txt={perit:["1493 °C: peritektische Umwandlung (Schmelze + δ-Ferrit → Austenit). Für die Praxis unwichtig, hier nicht vertieft.","Haltepunkt"],
+        eut:[c<4.3-EPS||c>4.3+EPS?"1147 °C, Eutektikale ECF: Die Restschmelze mit 4,3 % C erstarrt bei konstanter Temperatur zu Ledeburit.":"1147 °C: Die ganze Schmelze erstarrt bei einer Temperatur zu Ledeburit, wie ein reines Metall.","Haltepunkt 1147 °C"],
+        eutd:[c<=2.06?"723 °C, Linie PSK (A1): Der restliche Austenit, jetzt mit 0,8 % C, wandelt sich bei konstanter Temperatur in Perlit um.":"723 °C, Linie PSK (A1): Der Austenit (primär und im Ledeburit) wandelt sich in Perlit um. Aus Ledeburit I wird Ledeburit II.","Haltepunkt 723 °C"]}[h.art];
+      if(h.d>1){ev.push({t,T,text:txt[0],kurz:txt[1]});pts.push({t,T,halte:h.T,p:0});t+=h.d;pts.push({t,T,halte:h.T,p:1})}
+      vorher=feld(c,T-0.01);T-=0.01;continue;
+    }
+    pts.push({t,T});
+    const jetzt=feld(c,T);
+    if(jetzt!==vorher){const x=evText(vorher,jetzt,c);if(x)ev.push({t,T,text:x[0],kurz:x[1]});vorher=jetzt}
+  }
+  ev.push({t,T:20,text:"Raumtemperatur erreicht. Gefüge: "+zustand(c,20).gef.filter(g=>g.k!=="Z3").map(g=>GFN[g.k]+" ("+fmtP(g.f)+")").join(", ")+".",kurz:""});
+  return{c,pts,ev,tmax:t};
+}
+function kZustand(t){
+  const P=K.sim.pts;if(t<=0)return{T:1600,z:zustand(K.c,1600)};
+  let lo=0,hi=P.length-1;if(t>=P[hi].t)return{T:20,z:zustand(K.c,20)};
+  while(hi-lo>1){const m=(lo+hi)>>1;if(P[m].t<=t)lo=m;else hi=m}
+  const a=P[lo],b=P[hi];
+  if(a.halte!=null&&b.halte!=null){const p=clamp(lin(t,a.t,a.p,b.t,b.p),0,1);return{T:a.T,z:zustandHalte(K.c,a.halte,p),p}}
+  const T=lin(t,a.t,a.T,b.t,b.T);return{T,z:zustand(K.c,T)};
+}
+function kSetC(c){K.c=clamp(c,0.05,6.5);K.lauf=false;K.t=0;K.sim=simuliere(K.c);K.evGezeigt=-1;
+  $("k-c").value=K.c;$("k-c-o").textContent=fmtC(K.c);
+  $("k-bsp").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Math.abs(+b.dataset.c-K.c)<1e-6));
+  const z=K.c>2.4?"voll":"stahl";if(dAbk.st.zoom!==z)dAbk.zoom(z);
+  dAbk.vlinie(K.c);kZeichne();}
+$("k-c").addEventListener("input",e=>kSetC(+e.target.value));
+$("k-start").addEventListener("click",()=>{if(K.t>=K.sim.tmax)K.t=0;K.lauf=!K.lauf;kKnopf()});
+$("k-reset").addEventListener("click",()=>{K.lauf=false;K.t=0;kKnopf();kZeichne()});
+function kKnopf(){$("k-start").textContent=K.lauf?"❚❚ Pause":"▶ Abkühlen"}
+$("k-tempo").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{K.tempo=+b.dataset.s;$("k-tempo").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+$("k-ansicht").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{K.ansicht=b.dataset.v;$("k-ansicht").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));dAbk.labels(K.ansicht==="phase"?"phase":"gef");kZeichne()}));
+$("k-zeit").addEventListener("input",e=>{K.lauf=false;kKnopf();K.t=+e.target.value/1000*K.sim.tmax;kZeichne()});
+function kZeichne(){
+  const{T,z,p}=kZustand(K.t);
+  dAbk.punkt(K.c,T);sAbk.render(z,K.ansicht);listen(z,$("k-lph"),$("k-lgf"),K.ansicht);
+  $("k-lese").innerHTML=`<b>${fmtC(K.c)} C</b> · <b>${fmtT(T)}</b>`+(p!=null?` · Haltepunkt: Umwandlung ${Math.round(p*100)} %`:"");
+  $("k-zeit").value=Math.round(K.t/K.sim.tmax*1000);$("k-zeit-o").textContent=fmtT(T);
+  // Ereignisliste
+  const ev=K.sim.ev,n=ev.filter(e=>e.t<=K.t+1e-6).length;
+  if(n!==K.evGezeigt){K.evGezeigt=n;$("k-ev").innerHTML=ev.slice(0,n).map((e,i)=>`<li class="${i===n-1?"neu":""}"><span class="t">${fmtT(e.T)}</span> ${e.text}</li>`).join("")||`<li>Noch flüssig bei 1600 °C. Starten Sie das Abkühlen.</li>`}
+  kKurve();
+}
+function kKurve(){
+  const cv=$("k-kurve"),dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=cv.clientHeight||240;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const cs=getComputedStyle(document.body),ink=cs.getPropertyValue("--ink").trim(),mut=cs.getPropertyValue("--muted").trim(),lin_=cs.getPropertyValue("--line").trim(),fach=cs.getPropertyValue("--fach").trim();
+  const l=52,r=12,o=10,u=28,pw=w-l-r,ph=h-o-u,S=K.sim,X=t=>l+t/S.tmax*pw,Y=T=>o+(1-T/1600)*ph;
+  g.font="12px Barlow, system-ui, sans-serif";g.textBaseline="middle";
+  for(const T of[0,200,400,1000,1400,1600]){g.strokeStyle=lin_;g.lineWidth=1;g.beginPath();g.moveTo(l,Y(T));g.lineTo(l+pw,Y(T));g.stroke();g.fillStyle=mut;g.textAlign="right";g.fillText(T,l-6,Y(T))}
+  g.setLineDash([5,4]);for(const T of[TS,TE]){g.strokeStyle=mut;g.beginPath();g.moveTo(l,Y(T));g.lineTo(l+pw,Y(T));g.stroke();g.fillStyle=mut;g.textAlign="right";g.fillText(T,l-6,Y(T))}g.setLineDash([]);
+  g.strokeStyle=ink;g.lineWidth=1.2;g.beginPath();g.moveTo(l,o);g.lineTo(l,o+ph);g.lineTo(l+pw,o+ph);g.stroke();
+  g.fillStyle=ink;g.textAlign="center";g.fillText("Zeit →",l+pw/2,h-9);
+  g.save();g.translate(12,o+ph/2);g.rotate(-Math.PI/2);g.fillText("Temperatur in °C",0,0);g.restore();
+  const zug=(bis,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();let first=true;for(const p of S.pts){if(p.t>bis)break;const x=X(p.t),y=Y(p.T);first?g.moveTo(x,y):g.lineTo(x,y);first=false}
+    if(bis<S.tmax){const{T}=kZustand(bis);g.lineTo(X(bis),Y(T))}g.stroke()};
+  g.globalAlpha=.35;zug(S.tmax,mut,2);g.globalAlpha=1;zug(K.t,fach,3);
+  // Knick- und Haltepunkte
+  g.textAlign="left";
+  let lx=-1e9,ly=-1e9;
+  for(const e of S.ev){if(e.t>K.t+1e-6||e.T<=20)continue;const x=X(e.t),y=Y(e.T);g.fillStyle=fach;g.beginPath();g.arc(x,y,4,0,7);g.fill();
+    if(!e.kurz)continue;g.fillStyle=ink;
+    if(e.kurz.startsWith("Haltepunkt")){g.fillText(e.kurz,x+7,y+13);continue}
+    if(Math.abs(x-lx)>90||Math.abs(y-ly)>16){g.fillText(e.kurz,x+7,y-10);lx=x;ly=y}}
+  const{T}=kZustand(K.t);g.fillStyle=fach;g.beginPath();g.arc(X(K.t),Y(T),6,0,7);g.fill();
+}
+
+// =====================================================================
+// Begriffe
+// =====================================================================
+const BEGRIFFE=[
+ {g:"Grundbegriffe",t:"Phase",
+  e:"Ein Bereich im Werkstoff, der überall gleich aufgebaut ist: gleiches Kristallgitter (oder flüssig) und gleicher Kohlenstoffgehalt. Im Fe-C-Diagramm gibt es nur fünf: Schmelze, δ-Ferrit, Austenit, Ferrit und Zementit.",
+  f:"Homogener Bereich eines Stoffsystems mit einheitlicher chemischer Zusammensetzung und einheitlicher Struktur, durch Phasengrenzen von anderen Phasen getrennt. Die Felder des Fe-C-Diagramms sind Phasenfelder: Einphasenfelder (z. B. γ) und Zweiphasenfelder (z. B. α + Fe₃C). Im Labor sind Zweiphasenfelder gestreift eingefärbt.",
+  zeig:["feld:g","feld:aZ"],mikro:[0.45,20,"phase"]},
+ {g:"Grundbegriffe",t:"Gefüge",
+  e:"Das, was man im Mikroskop sieht: welche Körner es gibt, wie groß sie sind, welche Form sie haben und wie sie angeordnet sind.",
+  f:"Gesamtheit der Körner und Phasen eines Werkstoffs nach Art, Größe, Form, Anteil und Anordnung, sichtbar im geätzten Schliff. Das Gefüge hängt nicht nur von Zusammensetzung und Temperatur ab, sondern auch vom Weg dorthin, z. B. von der Abkühlgeschwindigkeit. Das Fe-C-Diagramm beschreibt das Gefüge nach sehr langsamer Abkühlung.",
+  mikro:[0.45,20,"mikro"]},
+ {g:"Grundbegriffe",t:"Gefügebestandteil",
+  e:"Ein Baustein des Gefüges, den man im Mikroskop als eigenes Teil erkennt. Das kann eine einzelne Phase sein (ein Ferritkorn) oder eine feste Mischung aus zwei Phasen (Perlit).",
+  f:"Im Schliffbild unterscheidbarer Bestandteil des Gefüges mit typischer Gestalt. Er besteht entweder aus einer Phase (Ferrit, Austenit, Zementit) oder aus einem charakteristischen Gemenge zweier Phasen (Perlit: Ferrit + Zementit; Ledeburit: Austenit bzw. Perlit + Zementit).",
+  merke:"Ferrit, Austenit und Zementit sind Phasen und können zugleich Gefügebestandteile sein. Perlit und Ledeburit sind nur Gefügebestandteile.",
+  mikro:[0.45,20,"gef"]},
+ {g:"Grundbegriffe",t:"Mischkristall",a:"Einlagerungsmischkristall",
+  e:"Ein Kristall, in dessen Gitter fremde Atome eingebaut sind. Im Stahl sitzen die kleinen Kohlenstoffatome in den Lücken zwischen den Eisenatomen. Ferrit und Austenit sind solche Mischkristalle.",
+  f:"Ferrit und Austenit sind Einlagerungsmischkristalle: Die C-Atome besetzen Zwischengitterplätze (Oktaederlücken) des krz- bzw. kfz-Eisengitters. Zementit ist dagegen eine chemische Verbindung mit eigenem Gitter.",
+  link:["../gitterfehler/","Labor Gitterfehler: Kohlenstoff in Eisen"]},
+ {g:"Grundbegriffe",t:"Löslichkeit",a:"Sättigungslinie",
+  e:"Wie viel Kohlenstoff ins Eisengitter passt. Ist mehr da, muss der Rest eine zweite Phase bilden, im Stahl den Zementit. Warmes Eisen kann mehr lösen als kaltes, so wie warmes Wasser mehr Zucker löst.",
+  f:"Maximaler C-Gehalt, den eine Phase bei gegebener Temperatur im Gleichgewicht lösen kann. Austenit: höchstens 2,06 % C bei 1147 °C, 0,8 % C bei 723 °C (Linie ES). Ferrit: höchstens 0,02 % C bei 723 °C, bei Raumtemperatur praktisch null (Linie PQ). Diese Linien heißen auch Sättigungs- oder Löslichkeitslinien.",
+  zeig:["linie:ES","linie:PQ"]},
+ {g:"Grundbegriffe",t:"Kohlenstoffgehalt",a:"C-Gehalt",
+  e:"Wie viel Prozent der Masse Kohlenstoff ist. 0,45 % C heißt: 0,45 kg Kohlenstoff in 100 kg Stahl. Bei unlegierten Stählen steckt er im Namen: C45 hat 0,45 % C.",
+  f:"Massenanteil des Kohlenstoffs in % (Masse-%), aufgetragen auf der x-Achse. Sie endet bei 6,67 % C, dem C-Gehalt des Zementits Fe₃C. Größere Gehalte haben technisch keine Bedeutung."},
+ {g:"Phasen",t:"Schmelze",
+  e:"Flüssiges Eisen mit gelöstem Kohlenstoff.",
+  f:"Flüssige Phase oberhalb der Liquiduslinie ACD. Eisen und Kohlenstoff sind in der Schmelze unbegrenzt mischbar.",zeig:["feld:L"],mikro:[0.45,1560,"phase"]},
+ {g:"Phasen",t:"Ferrit",a:"α-Mischkristall, α-Eisen",
+  e:"Die Eisenform bei Raumtemperatur, mit krz-Gitter. Ferrit nimmt fast keinen Kohlenstoff auf (höchstens 0,02 %). Weich, zäh, gut umformbar und magnetisch.",
+  f:"α-Mischkristall: krz-Eisen mit eingelagertem Kohlenstoff, Löslichkeit höchstens 0,02 % C bei 723 °C, bei Raumtemperatur nahezu null. Einphasenfeld GPQ. Als Gefügebestandteil: voreutektoider Ferrit in untereutektoiden Stählen. Außerdem ist Ferrit eine der beiden Phasen im Perlit. α-Eisen bezeichnet genau genommen das reine Eisen im krz-Gitter, im Unterricht werden beide Begriffe oft gleich verwendet.",
+  zeig:["feld:a"],mikro:[0.15,20,"gef"],link:["../kristallgitter/","Labor Kristallgitter: Eisen zwischen krz und kfz"]},
+ {g:"Phasen",t:"Austenit",a:"γ-Mischkristall, γ-Eisen",
+  e:"Die Eisenform bei hohen Temperaturen, mit kfz-Gitter. Austenit nimmt viel mehr Kohlenstoff auf als Ferrit (bis 2,06 %), ist gut umformbar und nicht magnetisch. Deshalb schmiedet und walzt man Stahl im Austenitgebiet.",
+  f:"γ-Mischkristall: kfz-Eisen mit eingelagertem C, höchstens 2,06 % C bei 1147 °C. Die größte Gitterlücke (Oktaederlücke) ist im kfz-Gitter deutlich größer als im krz-Gitter, obwohl kfz dichter gepackt ist. Daher die höhere Löslichkeit. Bei unlegierten Stählen nur oberhalb 723 °C beständig; reines Eisen ist zwischen 911 °C und 1392 °C kfz.",
+  zeig:["feld:g"],mikro:[0.45,1000,"gef"],link:["../kristallgitter/","Labor Kristallgitter: Eisen zwischen krz und kfz"]},
+ {g:"Phasen",t:"δ-Ferrit",a:"δ-Mischkristall",
+  e:"Eisen kurz vor dem Schmelzen: wieder ein krz-Gitter wie beim Ferrit. Für Stahl in der Werkstatt spielt er kaum eine Rolle.",
+  f:"δ-Mischkristall (krz), bei reinem Eisen zwischen 1392 °C und 1536 °C beständig, höchstens 0,10 % C bei 1493 °C. Im Labor nur vereinfacht dargestellt. Die peritektische Umwandlung bei 1493 °C (Schmelze + δ → γ) ist für die Wärmebehandlung ohne Bedeutung.",
+  zeig:["feld:d","feld:dg","feld:Ld"]},
+ {g:"Phasen",t:"Zementit",a:"Fe₃C, Eisencarbid",
+  e:"Eine chemische Verbindung aus drei Eisenatomen und einem Kohlenstoffatom. Sehr hart und spröde. Zementit enthält 6,67 % C, deshalb endet das Diagramm dort.",
+  f:"Eisencarbid Fe₃C mit kompliziertem (orthorhombischem) Gitter und 6,67 % C. Sehr hart und spröde. Als Phase tritt er in allen Feldern rechts der Linien ES und PQ auf. Als Gefügebestandteil heißt er nach seiner Entstehung Primärzementit (aus der Schmelze), Sekundärzementit (aus dem Austenit) oder Tertiärzementit (aus dem Ferrit).",
+  zeig:["feld:gZ","feld:aZ","feld:LZ"],mikro:[1.2,20,"phase"]},
+ {g:"Gefügebestandteile",t:"Perlit",
+  e:"Kein eigener Stoff, sondern ein Muster: hauchdünne Schichten aus Ferrit und Zementit im Wechsel, wie Sperrholz. Perlit entsteht bei 723 °C aus Austenit mit 0,8 % C. Er ist fester und härter als Ferrit.",
+  f:"Eutektoides Gefüge aus lamellar angeordnetem Ferrit (ca. 88 %) und Zementit (ca. 12 %). Er entsteht bei 723 °C aus Austenit mit 0,8 % C: γ → α + Fe₃C. Der Name kommt vom perlmuttartigen Glanz des geätzten Schliffs. Ein Stahl mit 0,8 % C besteht zu 100 % aus Perlit.",
+  zeig:["punkt:S","linie:PSK"],mikro:[0.8,20,"phase"]},
+ {g:"Gefügebestandteile",t:"Ledeburit",a:"Ledeburit I und II",
+  e:"Wie Perlit ein Muster aus zwei Phasen, aber im Gusseisen. Ledeburit entsteht bei 1147 °C direkt aus der Schmelze mit 4,3 % C. Er enthält viel Zementit und ist deshalb sehr hart und spröde.",
+  f:"Eutektisches Gefüge (4,3 % C, 1147 °C): Schmelze → γ + Fe₃C, je etwa zur Hälfte. Ledeburit I (oberhalb 723 °C) besteht aus Austenit und Zementit. Unter 723 °C zerfällt der Austenit darin zu Perlit, so entsteht Ledeburit II aus Perlit und Zementit. Benannt nach Adolf Ledebur; typisch für weißes Gusseisen (Hartguss).",
+  zeig:["punkt:C","linie:ECF"],mikro:[4.3,20,"phase"]},
+ {g:"Gefügebestandteile",t:"voreutektoid",a:"voreutektoider Ferrit bzw. Zementit",
+  e:"Was sich schon vor 723 °C aus dem Austenit bildet, also bevor Perlit entsteht: im untereutektoiden Stahl Ferrit, im übereutektoiden Stahl Zementit. Er wächst an den Korngrenzen.",
+  f:"Gefügebestandteil, der sich zwischen A3 bzw. Acm und A1 aus dem Austenit ausscheidet: voreutektoider Ferrit (ab Linie GS) oder voreutektoider Zementit = Sekundärzementit (ab Linie ES). Keime bilden sich bevorzugt an den Austenit-Korngrenzen.",
+  zeig:["feld:ag","linie:ES"],mikro:[0.3,760,"gef"]},
+ {g:"Gefügebestandteile",t:"Primär-, Sekundär-, Tertiärzementit",
+  e:"Alles derselbe Zementit, also dieselbe Phase, nur aus verschiedenen Quellen: primär aus der Schmelze, sekundär aus dem Austenit, tertiär aus dem Ferrit.",
+  f:"Primärzementit: aus der Schmelze (Linie CD, übereutektisches Gusseisen), grobe Nadeln oder Platten. Sekundärzementit: aus dem Austenit (Linie ES), Netz an den Korngrenzen, höchstens 21,5 % (bei 2,06 % C); macht übereutektoiden Stahl spröde. Tertiärzementit: aus dem Ferrit (Linie PQ), sehr wenig, meist vernachlässigt.",
+  merke:"Eine Phase, drei Gefügebestandteile: Hier sieht man den Unterschied besonders deutlich.",
+  zeig:["linie:CD","linie:ES","linie:PQ"],mikro:[1.2,20,"gef"]},
+ {g:"Linien",t:"Liquiduslinie",a:"Linie ACD",
+  e:"Darüber ist alles flüssig. Beim Abkühlen bilden sich hier die ersten Kristalle.",
+  f:"Linie A–C–D: Beginn der Erstarrung. Links von C scheiden sich zuerst Austenit-Mischkristalle (bzw. δ-Ferrit) aus, rechts von C Primärzementit.",zeig:["linie:liq"]},
+ {g:"Linien",t:"Soliduslinie",a:"Linie AECF",
+  e:"Darunter ist alles fest.",
+  f:"Linie A–E–C–F (im δ-Bereich genauer über H und J): Ende der Erstarrung. Für Stahl ist es die Linie AE, für Gusseisen die Eutektikale ECF.",zeig:["linie:sol"]},
+ {g:"Linien",t:"Erstarrungsbereich",
+  e:"Zwischen Liquidus- und Soliduslinie: Das Metall ist teils flüssig, teils fest, ein Brei aus Schmelze und Kristallen.",
+  f:"Temperaturintervall zwischen Liquidus und Solidus, in dem Schmelze und Kristalle nebeneinander vorliegen. Legierungen erstarren meist in einem Bereich, reine Metalle und die eutektische Legierung (4,3 % C) dagegen bei einer Temperatur.",
+  zeig:["feld:Lg","feld:LZ","feld:Ld"],mikro:[0.45,1460,"gef"]},
+ {g:"Linien",t:"Primärkristallisation",
+  e:"Die Erstarrung aus der Schmelze: das Wachsen der ersten Kristalle.",
+  f:"Kristallisation aus der Schmelze zwischen Liquidus und Solidus. Im Gegensatz dazu sind alle späteren Umwandlungen im festen Zustand (γ → α, Perlitbildung) Umkristallisationen.",zeig:["feld:Lg"],mikro:[1.0,1420,"gef"]},
+ {g:"Linien",t:"Eutektikale ECF",a:"1147 °C",
+  e:"Die waagrechte Linie bei 1147 °C im Gusseisenbereich: Hier erstarrt die Restschmelze schlagartig zu Ledeburit.",
+  f:"Linie E–C–F bei 1147 °C: eutektische Umwandlung der Restschmelze (4,3 % C) zu Ledeburit, mit Haltepunkt in der Abkühlkurve. Sie gilt für alle Legierungen zwischen 2,06 % und 6,67 % C.",zeig:["linie:ECF"]},
+ {g:"Linien",t:"A1-Linie",a:"Linie PSK, eutektoide Linie, 723 °C",
+  e:"Die waagrechte Linie bei 723 °C: Hier wandelt sich der restliche Austenit in Perlit um. Sie gilt für fast alle Stähle.",
+  f:"Linie P–S–K bei 723 °C: eutektoide Umwandlung γ (0,8 % C) → α + Fe₃C, mit Haltepunkt in der Abkühlkurve. Neuere Quellen nennen 727 °C und 0,77 % C.",zeig:["linie:PSK"]},
+ {g:"Linien",t:"A3-Linie",a:"Linie GS",
+  e:"Oberhalb dieser Linie ist untereutektoider Stahl ganz Austenit. Darunter beginnt Ferrit zu wachsen. Wichtig für Härten und Glühen.",
+  f:"Linie G–S: Beginn der Ferritausscheidung aus dem Austenit beim Abkühlen untereutektoider Stähle, von 911 °C (reines Eisen) bis 723 °C (0,8 % C). Austenitisier- und Glühtemperaturen beziehen sich darauf, z. B. Normalglühen untereutektoider Stähle etwa 30 bis 50 °C über A3.",zeig:["linie:GS"]},
+ {g:"Linien",t:"Acm-Linie",a:"Linie ES",
+  e:"Die Grenze, bis zu der der Austenit seinen Kohlenstoff gelöst halten kann. Darunter scheidet übereutektoider Stahl Zementit aus.",
+  f:"Linie E–S: Löslichkeitsgrenze von C im Austenit, von 2,06 % bei 1147 °C bis 0,8 % bei 723 °C. Beim Abkühlen scheidet sich hier Sekundärzementit aus.",zeig:["linie:ES"]},
+ {g:"Linien",t:"Linie PQ",
+  e:"Ferrit kann bei 723 °C höchstens 0,02 % C lösen, bei Raumtemperatur fast nichts mehr.",
+  f:"Löslichkeitslinie von C im Ferrit. Beim Abkühlen scheidet sich Tertiärzementit aus, mengenmäßig meist vernachlässigbar.",zeig:["linie:PQ"]},
+ {g:"Linien",t:"Haltepunkt und Knickpunkt",a:"kritische Temperatur",
+  e:"Beim Abkühlen bleibt die Temperatur eine Weile stehen, weil bei der Umwandlung Wärme frei wird (Haltepunkt). Läuft die Umwandlung über einen Temperaturbereich, wird die Kurve nur flacher (Knickpunkt). Aus solchen Kurven hat man das Diagramm gemessen.",
+  f:"Haltepunkt: waagrechtes Stück der Abkühlkurve bei Umwandlungen mit konstanter Temperatur (reines Metall, eutektisch, eutektoid). Knickpunkt: Änderung der Steigung zu Beginn und am Ende einer Umwandlung über ein Temperaturintervall (Liquidus, Solidus, A3, Acm). Die Umwandlungstemperaturen heißen auch kritische Temperaturen (A1, A3, Acm).",
+  zeig:["linie:PSK","linie:ECF"]},
+ {g:"Punkte und Umwandlungen",t:"eutektisch, Eutektikum",a:"Punkt C",
+  e:"„Eutektisch“ heißt „gut schmelzbar“: Bei 4,3 % C schmilzt die Legierung am niedrigsten (1147 °C) und erstarrt bei einer einzigen Temperatur, gleich zu zwei festen Phasen.",
+  f:"Eutektischer Punkt C (4,3 % C, 1147 °C): Schmelze → γ + Fe₃C. Das entstehende Gefüge heißt Eutektikum, hier Ledeburit.",
+  merke:"eutektisch: aus der Schmelze → Ledeburit",zeig:["punkt:C","linie:ECF"],mikro:[4.3,900,"phase"]},
+ {g:"Punkte und Umwandlungen",t:"eutektoid, Eutektoid",a:"Punkt S",
+  e:"„Eutektoid“ heißt „wie eutektisch“: dasselbe Prinzip, aber im festen Zustand. Bei 0,8 % C und 723 °C zerfällt Austenit auf einen Schlag in zwei feste Phasen.",
+  f:"Eutektoider Punkt S (0,8 % C, 723 °C): γ → α + Fe₃C. Das entstehende Gefüge heißt Eutektoid, hier Perlit.",
+  merke:"eutektoid: aus dem festen Austenit → Perlit",zeig:["punkt:S","linie:PSK"],mikro:[0.8,20,"phase"]},
+ {g:"Einteilung",t:"Stahl und Gusseisen",a:"Grenze 2,06 % C",
+  e:"Bis 2,06 % C spricht man von Stahl. Er wird beim Erwärmen ganz zu Austenit und lässt sich deshalb schmieden und walzen. Darüber beginnt Gusseisen: nicht schmiedbar, es wird gegossen.",
+  f:"Grenze bei Punkt E (2,06 % C; neuere Quellen 2,11 %): größte Löslichkeit von C im Austenit. Legierungen mit mehr C enthalten Ledeburit und sind nicht umformbar, schmelzen aber niedriger und lassen sich gut gießen. Technische Stähle haben meist unter 1,5 % C, Gusseisen meist 2,5 bis 4 % C.",
+  zeig:["punkt:E","linie:v206"]},
+ {g:"Einteilung",t:"untereutektoid, eutektoid, übereutektoid",a:"auch unter-, über-perlitisch",
+  e:"Untereutektoid: weniger als 0,8 % C, Gefüge Ferrit + Perlit (z. B. Baustähle, C45). Eutektoid: genau 0,8 % C, nur Perlit. Übereutektoid: 0,8 bis 2,06 % C, Perlit + Zementit (Werkzeugstähle, z. B. Feilen).",
+  f:"Einteilung der Stähle nach der Lage zum eutektoiden Punkt S. Gefügeanteile bei Raumtemperatur nach dem Hebelgesetz, z. B. C45: Perlit ≈ (0,45 − 0,02) / (0,8 − 0,02) ≈ 55 %, Ferrit ≈ 45 %. Phasenanteile C45: Zementit ≈ 0,45 / 6,67 ≈ 7 %, Ferrit ≈ 93 %.",
+  zeig:["punkt:S","linie:v08"],mikro:[0.45,20,"gef"]},
+ {g:"Einteilung",t:"untereutektisch, übereutektisch",a:"Gusseisen",
+  e:"Dieselbe Einteilung wie bei Stahl, aber um den Punkt C (4,3 %): untereutektisches Gusseisen mit primärem Austenit bzw. Perlit in Ledeburit, übereutektisches mit Primärzementit-Nadeln in Ledeburit.",
+  f:"Untereutektisch (2,06 bis 4,3 % C): Perlit + Sekundärzementit + Ledeburit II. Eutektisch (4,3 % C): Ledeburit II. Übereutektisch (4,3 bis 6,67 % C): Primärzementit + Ledeburit II. Gilt für weißes Gusseisen (metastabile Erstarrung).",
+  zeig:["punkt:C","linie:v43"],mikro:[3.5,20,"gef"]},
+ {g:"Einteilung",t:"metastabiles und stabiles System",
+  e:"Dieses Diagramm gilt, wenn der Kohlenstoff im Zementit gebunden ist (metastabil). Bei sehr langsamer Abkühlung oder viel Silizium scheidet er sich stattdessen als Graphit aus (stabil). So entsteht Grauguss.",
+  f:"Metastabiles System Fe–Fe₃C (durchgezogene Linien), gilt für Stahl und weißes Gusseisen. Das stabile System Fe–C mit Graphit wird in vielen Diagrammen gestrichelt ergänzt, die Linien liegen wenige Grad höher. Es gilt für Gusseisen mit Lamellen- oder Kugelgraphit. „Metastabil“ heißt: Zementit würde bei sehr langem Glühen zu Eisen und Graphit zerfallen."}
+];
+const B={art:"e",an:null};
+const dBeg=Diagramm($("d-beg"),{zoom:"voll",labels:"phase"});
+function bRender(){
+  const gruppen=[...new Set(BEGRIFFE.map(b=>b.g))];
+  $("b-liste").innerHTML=gruppen.map(g=>`<div class="gruppe"><h3>${g}</h3>`+BEGRIFFE.map((b,i)=>b.g!==g?"":
+    `<div class="karte${B.an===i?" an":""}" data-i="${i}"><h4>${b.t}${b.a?`<span class="aka">${b.a}</span>`:""}</h4><p>${B.art==="e"?b.e:b.f}</p>`+
+    (b.merke?`<p class="merke">Merke: ${b.merke}</p>`:"")+
+    `<div class="knoepfe">${b.zeig?`<button class="btn-2" data-zeig="${i}">Im Diagramm</button>`:""}${b.mikro?`<button class="btn-2" data-mikro="${i}">Im Schliffbild</button>`:""}${b.link?`<a class="btn-2" style="text-decoration:none" href="${b.link[0]}">${b.link[1]}</a>`:""}</div></div>`).join("")+"</div>").join("");
+  $("b-liste").querySelectorAll("[data-zeig]").forEach(x=>x.addEventListener("click",()=>{const i=+x.dataset.zeig,b=BEGRIFFE[i];B.an=i;
+    const brauchtVoll=b.zeig.some(k=>/punkt:C|ECF|CD|v43|feld:LZ/.test(k));if(brauchtVoll&&dBeg.st.zoom==="stahl")bZoom("voll");
+    const brauchtStahl=b.zeig.some(k=>/feld:(a|ag|d|dg|Ld)$|linie:(PQ|GP)/.test(k))&&!brauchtVoll;if(brauchtStahl&&dBeg.st.zoom==="voll")bZoom("stahl");
+    dBeg.labels(b.zeig.some(k=>/v08|v43|v206/.test(k))?"gef":"phase");dBeg.hl(b.zeig);bRender();
+    if(window.innerWidth<=900)$("d-beg").scrollIntoView({behavior:"smooth",block:"start"})}));
+  $("b-liste").querySelectorAll("[data-mikro]").forEach(x=>x.addEventListener("click",()=>{const m=BEGRIFFE[+x.dataset.mikro].mikro;geheZu(m[0],m[1],m[2])}));
+}
+function bZoom(z){$("b-zoom").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.z===z));dBeg.zoom(z)}
+$("b-zoom").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>bZoom(b.dataset.z)));
+$("b-art").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{B.art=b.dataset.a;$("b-art").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));bRender()}));
+bRender();
+
+// =====================================================================
+// Üben
+// =====================================================================
+const U={ok:0,ges:0};
+function zaehle(r){U.ges++;if(r)U.ok++;$("u-stand").textContent=`Richtig gelöst: ${U.ok} von ${U.ges} geprüften Aufgaben`}
+function fb(el,ok,txt){el.className="fb "+(ok?"fb-ok":"fb-bad");el.innerHTML=(ok?"Richtig. ":"Noch nicht. ")+txt}
+function mischen(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// 1. Phase oder Gefügebestandteil
+const U1=[["Ferrit",2],["Perlit",1],["Zementit",2],["Ledeburit",1],["Austenit",2],["Schmelze",0]];
+$("u1-tab").querySelector("tbody").innerHTML=U1.map(([n],i)=>`<tr><td>${n}</td>`+[0,1,2].map(k=>`<td><input type="radio" name="u1-${i}" value="${k}" aria-label="${n}: ${["nur Phase","nur Gefügebestandteil","beides"][k]}"></td>`).join("")+"</tr>").join("");
+$("u1-pruef").addEventListener("click",()=>{
+  let ok=0,leer=0;U1.forEach(([n,r],i)=>{const s=document.querySelector(`input[name="u1-${i}"]:checked`);if(!s)leer++;else if(+s.value===r)ok++});
+  const el=$("u1-fb");if(leer){el.className="fb fb-hint";el.textContent="Bitte kreuzen Sie in jeder Zeile etwas an.";return}
+  const alle=ok===U1.length;zaehle(alle);
+  fb(el,alle,alle?"Ferrit, Austenit und Zementit sind Phasen und treten auch als eigene Gefügebestandteile auf (z. B. Ferritkörner im C45, Zementitnetz im C120). Perlit und Ledeburit bestehen aus je zwei Phasen und sind deshalb nur Gefügebestandteile. Die Schmelze ist eine Phase, aber kein Gefügebestandteil, denn ein Gefüge gibt es erst im festen Zustand."
+    :`${ok} von ${U1.length} Zeilen stimmen. Tipp: Stellen Sie im Erkunden C45 und C120 bei Raumtemperatur ein und vergleichen Sie Phasen- und Gefügeliste.`)});
+// 2. Punkt im Diagramm
+const dUeb=Diagramm($("d-ueb"),{zoom:"voll",labels:"phase",mitLabels:false});
+const U2PH=[["L","Schmelze"],["g","Austenit"],["a","Ferrit"],["Z","Zementit"]];
+const U2GF=[["L","Schmelze"],["g","Austenit"],["aV","Ferrit"],["P","Perlit"],["Z","Zementit (primär oder sekundär)"],["Ld","Ledeburit"]];
+const gfGruppe=k=>({Z1:"Z",Z2:"Z",Z3:"Z",Z:"Z",LdI:"Ld",LdII:"Ld"}[k]||k);
+$("u2-ph").innerHTML=U2PH.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join("");
+$("u2-gf").innerHTML=U2GF.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join("");
+let U2=null;
+function u2Neu(){
+  const ziele=["g","ag","gZs","aZ1","aZ2","aZ3","gZg","aZg","Lg","LZ","L","aZ08"];
+  for(let v=0;v<500;v++){
+    const typ=ziele[Math.floor(Math.random()*ziele.length)];
+    let c,T;
+    if(typ==="aZ08"){c=0.8;T=20+Math.random()*600}
+    else{c=+(0.04+Math.random()*6.4).toFixed(2);T=Math.round(20+Math.random()*1560)}
+    const z=zustand(c,T);
+    if(["d","dg","Ld","a","Z"].includes(z.feld))continue;
+    if(typ!=="aZ08"&&(Math.abs(c-0.8)<0.08||Math.abs(c-2.06)<0.12||Math.abs(c-4.3)<0.12||c<0.08))continue;
+    let gut=true;for(const[dc,dt]of[[0.06,0],[-0.06,0],[0,25],[0,-25]]){if(feld(clamp(c+dc,0,CZ),clamp(T+dt,0,1600))!==z.feld)gut=false}
+    if(!gut)continue;
+    const want={g:"g",ag:"ag",gZs:"gZ",gZg:"gZ",aZ1:"aZ",aZ2:"aZ",aZ3:"aZ",aZg:"aZ",Lg:"Lg",LZ:"LZ",L:"L",aZ08:"aZ"}[typ];
+    if(z.feld!==want)continue;
+    if(typ==="gZs"&&c>2.06||typ==="gZg"&&c<=2.06||typ==="aZ1"&&c>=0.8||typ==="aZ2"&&(c<0.8||c>2.06)||typ==="aZg"&&c<=2.06)continue;
+    U2={c,T,z};break;
+  }
+  dUeb.zoom(U2.c>2.3?"voll":(Math.random()<0.5?"stahl":"voll"));dUeb.punkt(U2.c,U2.T);
+  $("u2-text").innerHTML=`Markiert ist ein Werkstoff mit <b>${fmtC(U2.c)} C</b> bei <b>${fmtT(U2.T)}</b> (langsam abgekühlt).`;
+  document.querySelectorAll("#u2-ph input,#u2-gf input").forEach(x=>x.checked=false);$("u2-fb").className="fb";$("u2-fb").textContent="";$("u2-zeig").hidden=true;
+}
+$("u2-neu").addEventListener("click",u2Neu);
+$("u2-zeig").addEventListener("click",()=>geheZu(U2.c,U2.T,"gef"));
+$("u2-pruef").addEventListener("click",()=>{
+  const sel=id=>[...document.querySelectorAll(`#${id} input:checked`)].map(x=>x.value).sort().join();
+  const soll=[...new Set(U2.z.ph.map(p=>p.k))].sort().join(),sollG=[...new Set(U2.z.gef.filter(g=>g.k!=="Z3").map(g=>gfGruppe(g.k)))].sort().join();
+  const a=sel("u2-ph"),b=sel("u2-gf");
+  if(!a||!b){$("u2-fb").className="fb fb-hint";$("u2-fb").textContent="Bitte kreuzen Sie bei a) und b) mindestens eine Antwort an.";return}
+  const ok=a===soll&&b===sollG;zaehle(ok);
+  let t=`Phasen: ${U2.z.ph.map(p=>PHN[p.k]).join(" + ")}. Gefüge: ${U2.z.gef.filter(g=>g.k!=="Z3").map(g=>GFN[g.k]).join(" + ")}.`;
+  const phK=U2.z.ph.map(p=>p.k),gfK=U2.z.gef.map(g=>gfGruppe(g.k));
+  if(phK.includes("Z")&&!gfK.includes("Z"))t+=" Der Zementit steckt hier nur im Perlit bzw. Ledeburit, er bildet keinen eigenen Gefügebestandteil.";
+  if(phK.includes("a")&&!gfK.includes("aV"))t+=" Der Ferrit steckt hier nur im Perlit.";
+  if(!ok&&a!==soll)t=" a) ist noch falsch. "+t;else if(!ok)t=" b) ist noch falsch. "+t;
+  fb($("u2-fb"),ok,t);$("u2-zeig").hidden=false;
+});
+// 3. Linien, Punkte, Felder
+const dU3=Diagramm($("d-ueb3"),{zoom:"voll",labels:"phase",mitLabels:false});
+const U3=[
+  {hl:["linie:liq"],q:"Wie heißt die markierte Linie?",o:["Liquiduslinie","Soliduslinie","Eutektikale","Linie ES (Acm)"],r:0},
+  {hl:["linie:sol"],q:"Wie heißt die markierte Linie?",o:["Soliduslinie","Liquiduslinie","Linie GS (A3)","Linie PSK (A1)"],r:0},
+  {hl:["linie:ECF"],q:"Wie heißt die markierte Linie?",o:["Eutektikale ECF","Eutektoide Linie PSK","Liquiduslinie","Linie ES (Acm)"],r:0},
+  {hl:["linie:PSK"],q:"Wie heißt die markierte Linie?",o:["Eutektoide Linie PSK (A1)","Eutektikale ECF","Linie GS (A3)","Linie PQ"],r:0},
+  {hl:["linie:GS"],q:"Wie heißt die markierte Linie?",o:["Linie GS (A3)","Linie ES (Acm)","Linie PSK (A1)","Soliduslinie"],r:0,z:"stahl"},
+  {hl:["linie:ES"],q:"Wie heißt die markierte Linie?",o:["Linie ES (Acm)","Linie GS (A3)","Linie PQ","Liquiduslinie"],r:0,z:"stahl"},
+  {hl:["punkt:S"],q:"Was gilt für den markierten Punkt?",o:["Eutektoider Punkt S: Austenit → Perlit","Eutektischer Punkt C: Schmelze → Ledeburit","Punkt E: größte Löslichkeit im Austenit","Punkt G: Umwandlung von reinem Eisen"],r:0,z:"stahl"},
+  {hl:["punkt:C"],q:"Was gilt für den markierten Punkt?",o:["Eutektischer Punkt C: Schmelze → Ledeburit","Eutektoider Punkt S: Austenit → Perlit","Punkt E: Grenze Stahl / Gusseisen","Punkt D: Zementit schmilzt"],r:0},
+  {hl:["punkt:E"],q:"Was gilt für den markierten Punkt?",o:["Punkt E: größte Löslichkeit im Austenit, 2,06 % C","Punkt S: eutektoider Punkt, 0,8 % C","Punkt C: eutektischer Punkt, 4,3 % C","Punkt P: größte Löslichkeit im Ferrit"],r:0},
+  {hl:["punkt:G"],q:"Was gilt für den markierten Punkt?",o:["Punkt G: Reines Eisen wandelt bei 911 °C von kfz nach krz um.","Punkt G: Reines Eisen schmilzt bei 911 °C.","Punkt G: Hier entsteht bei 911 °C Perlit.","Punkt G: Hier entsteht bei 911 °C Zementit."],r:0,z:"stahl"},
+  {hl:["feld:g"],q:"Welche Phase liegt im markierten Feld vor?",o:["nur Austenit","nur Ferrit","Ferrit + Austenit","Austenit + Zementit"],r:0},
+  {hl:["feld:ag"],q:"Welche Phasen liegen im markierten Feld vor?",o:["Ferrit + Austenit","Ferrit + Zementit","nur Ferrit","Austenit + Zementit"],r:0,z:"stahl"},
+  {hl:["feld:gZ"],q:"Welche Phasen liegen im markierten Feld vor?",o:["Austenit + Zementit","Ferrit + Zementit","Schmelze + Zementit","Austenit + Ferrit"],r:0},
+  {hl:["feld:aZ"],q:"Welche Phasen liegen im markierten Feld vor?",o:["Ferrit + Zementit","Ferrit + Perlit","Perlit + Zementit","Austenit + Zementit"],r:0},
+  {hl:["feld:Lg"],q:"Welche Phasen liegen im markierten Feld vor?",o:["Schmelze + Austenit","Schmelze + Zementit","nur Schmelze","Austenit + Zementit"],r:0}
+];
+let u3i=-1,u3ord=[];
+function u3Neu(){let i;do{i=Math.floor(Math.random()*U3.length)}while(i===u3i&&U3.length>1);u3i=i;const a=U3[i];
+  dU3.zoom(a.z||"voll");dU3.hl(a.hl);$("u3-text").textContent=a.q;u3ord=mischen([...a.o.keys()]);
+  $("u3-opt").innerHTML=u3ord.map(k=>`<label><input type="radio" name="u3" value="${k}">${a.o[k]}</label>`).join("");$("u3-fb").className="fb";$("u3-fb").textContent=""}
+$("u3-neu").addEventListener("click",u3Neu);
+$("u3-pruef").addEventListener("click",()=>{const s=document.querySelector('input[name="u3"]:checked');if(!s){$("u3-fb").className="fb fb-hint";$("u3-fb").textContent="Bitte wählen Sie eine Antwort.";return}
+  const ok=+s.value===U3[u3i].r;zaehle(ok);fb($("u3-fb"),ok,ok?"":"Schauen Sie unter „Begriffe“ nach.")});
+// 4. Werkstoff einordnen
+const U4GR=["untereutektoider Stahl","eutektoider Stahl","übereutektoider Stahl","untereutektisches Gusseisen","eutektisches Gusseisen","übereutektisches Gusseisen"];
+const U4GF=["Ferrit + Perlit","nur Perlit","Perlit + Sekundärzementit","Perlit + Sekundärzementit + Ledeburit II","nur Ledeburit II","Primärzementit + Ledeburit II"];
+let U4=null;
+function u4Neu(){
+  const typ=Math.floor(Math.random()*6);
+  const bereiche=[[0.1,0.7],[0.8,0.8],[0.9,1.9],[2.3,4.1],[4.3,4.3],[4.5,6.3]];
+  const[lo,hi]=bereiche[typ];const c=+(lo+Math.random()*(hi-lo)).toFixed(2);U4={c,r:typ};
+  const name=c<=0.8&&c>=0.1&&Math.abs(c*100-Math.round(c*20)*5)<1e-6?` (z. B. C${Math.round(c*100)})`:"";
+  $("u4-text").textContent=`Ein Eisenwerkstoff mit ${fmtC(c)} C${name}, langsam abgekühlt.`;
+  $("u4-gr").innerHTML=U4GR.map((n,k)=>`<label><input type="radio" name="u4a" value="${k}">${n}</label>`).join("");
+  $("u4-gf").innerHTML=U4GF.map((n,k)=>`<label><input type="radio" name="u4b" value="${k}">${n}</label>`).join("");
+  $("u4-fb").className="fb";$("u4-fb").textContent="";
+}
+$("u4-neu").addEventListener("click",u4Neu);
+$("u4-pruef").addEventListener("click",()=>{const a=document.querySelector('input[name="u4a"]:checked'),b=document.querySelector('input[name="u4b"]:checked');
+  if(!a||!b){$("u4-fb").className="fb fb-hint";$("u4-fb").textContent="Bitte beantworten Sie a) und b).";return}
+  const ok=+a.value===U4.r&&+b.value===U4.r;zaehle(ok);
+  fb($("u4-fb"),ok,`${fmtC(U4.c)} C: ${U4GR[U4.r]}, Gefüge ${U4GF[U4.r]}. Grenzen: 0,8 % (S), 2,06 % (E), 4,3 % (C).`)});
+
+// =====================================================================
+// Beobachtungsfragen
+// =====================================================================
+Fragen.render("q-erk",[
+ {q:"Stellen Sie C45 bei Raumtemperatur ein. Wie viele Phasen und wie viele Gefügebestandteile liegen vor?",
+  o:["2 Phasen und 2 Gefügebestandteile","2 Phasen und 3 Gefügebestandteile","3 Phasen und 2 Gefügebestandteile"],r:0,
+  w:"Phasen: Ferrit und Zementit. Gefüge: Ferrit und Perlit. Der Zementit steckt vollständig im Perlit."},
+ {q:"C80 bei Raumtemperatur: Unter der Gefügebrille ist das Bild einfarbig, unter der Phasenbrille gestreift. Warum?",
+  o:["Perlit ist ein Gefügebestandteil aus zwei Phasen.","Perlit ist eine Phase mit zwei Kristallgittern.","Die Phasenbrille zeigt zusätzlich die Korngrenzen."],r:0,
+  w:"Perlit besteht aus Ferrit- und Zementitlamellen. Im Mikroskop erkennt man ihn als ein Bauteil des Gefüges, chemisch und vom Gitter her sind es aber zwei Phasen."},
+ {q:"Welcher Bestandteil hat bei C45 unter beiden Brillen dieselbe Farbe?",
+  o:["Ferrit: Er ist Phase und Gefügebestandteil zugleich.","Perlit: Er besteht im Kern nur aus reinem Ferrit.","Zementit: Er liegt im Perlit als eigene Phase vor."],r:0,
+  w:"Die Ferritkörner sind eine Phase und zugleich ein eigener Gefügebestandteil. Deshalb ändert sich ihre Farbe nicht."},
+ {q:"Ein Kollege sagt: „Ferrit, Austenit und Zementit sind Phasen, Perlit und Ledeburit sind Gefüge. Also ist Ferrit kein Gefügebestandteil.“ Stimmt das?",
+  o:["Nein: Bei C45 bildet Ferrit eigene Körner im Gefüge.","Ja: Ferrit kommt nur als Phase im Perlit vor.","Ja: Gefügebestandteile haben immer zwei Phasen."],r:0,
+  w:"Der erste Satz stimmt, der Schluss nicht. Phasen können zugleich Gefügebestandteile sein: Ferritkörner im C45, Zementitnetz im C120, Austenitkörner oberhalb von A3."},
+ {q:"Fahren Sie bei 0,45 % C von 1000 °C langsam bis 730 °C nach unten. Was passiert mit dem Ferritanteil?",
+  o:["Er wächst, je näher man 723 °C kommt.","Er bleibt bis 723 °C genau bei null.","Er sinkt, weil sich Austenit neu bildet."],r:0,
+  w:"Unterhalb der Linie GS wächst Ferrit an den Austenit-Korngrenzen. Bei 723 °C wird der Rest-Austenit zu Perlit."},
+ {q:"Stahl mit 1,2 % C bei Raumtemperatur: Wo liegt der Sekundärzementit?",
+  o:["als Netz an den Korngrenzen um den Perlit","als dünne Lamellen im Inneren des Perlits","als lange Nadeln quer durch die Körner"],r:0,
+  w:"Sekundärzementit scheidet sich unterhalb der Linie ES an den Austenit-Korngrenzen aus. Dieses Netz macht übereutektoide Stähle spröde. Die Lamellen im Perlit sind ebenfalls Zementit, gehören aber zum Perlit."}
+],{name:"erk"});
+Fragen.render("q-abk",[
+ {q:"Kühlen Sie C80 ab. Warum bleibt die Temperatur bei 723 °C eine Weile stehen?",
+  o:["Bei der Perlitbildung wird Wärme frei.","Der Stahl nimmt bei 723 °C Wärme auf.","Der Ofen hält die Temperatur kurz an."],r:0,
+  w:"Bei der Umwandlung wird Umwandlungswärme frei. Sie gleicht die Wärmeabgabe nach außen aus, bis der ganze Austenit zu Perlit geworden ist."},
+ {q:"Vergleichen Sie die Abkühlkurven von C45 und C80. Was hat nur C45?",
+  o:["einen Knickpunkt an der Linie GS","einen Haltepunkt bei 723 °C","einen Knickpunkt an der Liquiduslinie"],r:0,
+  w:"Bei C45 beginnt an der Linie GS die Ferritausscheidung. C80 trifft die Linie GS erst im Punkt S, dort wandelt sich der Austenit direkt in Perlit um."},
+ {q:"Kühlen Sie Gusseisen mit 4,3 % C ab. Was ist an seiner Erstarrung besonders?",
+  o:["Es erstarrt bei einer Temperatur, wie ein reines Metall.","Es erstarrt über einen besonders großen Temperaturbereich.","Es erstarrt erst unterhalb von 723 °C vollständig."],r:0,
+  w:"Die eutektische Legierung hat keinen Erstarrungsbereich: Die ganze Schmelze wird bei 1147 °C zu Ledeburit."},
+ {q:"Bei C45 entsteht zwischen GS und 723 °C Ferrit. Was passiert mit dem C-Gehalt des restlichen Austenits?",
+  o:["Er steigt bis auf 0,8 % an.","Er sinkt bis auf 0,02 % ab.","Er bleibt bei 0,45 % stehen."],r:0,
+  w:"Ferrit kann fast keinen Kohlenstoff lösen. Der Kohlenstoff bleibt im Austenit, dessen C-Gehalt entlang der Linie GS bis 0,8 % steigt. Erst dann wird er zu Perlit."}
+],{name:"abk"});
+
+// =====================================================================
+// Reiter und Animation
+// =====================================================================
+const TABS=["erk","abk","beg","ueb"];let aktiv="erk";
+function zeige(k){aktiv=k;for(const t of TABS){$("tab-"+t).setAttribute("aria-selected",t===k);$("box-"+t).hidden=t!==k}
+  if(k==="abk")kZeichne();if(k!=="abk"){K.lauf=false;kKnopf()}}
+for(const t of TABS)$("tab-"+t).addEventListener("click",()=>zeige(t));
+let last=performance.now();
+function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(K.lauf&&aktiv==="abk"){K.t+=dt*K.tempo*K.sim.tmax/28;if(K.t>=K.sim.tmax){K.t=K.sim.tmax;K.lauf=false;kKnopf()}kZeichne()}
+  requestAnimationFrame(frame)}
+window.addEventListener("resize",()=>{if(aktiv==="abk")kKurve()});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(aktiv==="abk")kKurve()});
+
+eUpdate(true);kSetC(0.45);u2Neu();u3Neu();u4Neu();
+</script>
+</body>
+</html>
